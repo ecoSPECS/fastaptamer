@@ -28,27 +28,16 @@ def rounds():
 def test_enrich_divides_rpm_by_rpm_in_the_round_before(rounds):
     expected = pd.DataFrame(
         {
-            "round": ["r1", "r1", "r2", "r2"],
-            "sequence": ["AAAA", "CCCC", "CCCC", "AAAA"],
-            "reads": [6, 3, 6, 3],
-            "rpm": [600000.0, 300000.0, 600000.0, 300000.0],
-            "enrichment": [None, None, 2.0, 0.5],
-            "log2_enrichment": [None, None, 1.0, -1.0],
-        }
-    )
-    assert_frame_equal(fa.enrich(rounds), expected)
-
-
-def test_enrich_keep_missing_keeps_every_row(rounds):
-    result = fa.enrich(rounds, keep_missing=True)
-    expected = pd.DataFrame(
-        {
             "round": ["r1", "r1", "r1", "r2", "r2", "r2"],
             "sequence": ["AAAA", "CCCC", "GGGG", "CCCC", "AAAA", "TTTT"],
+            "reads": [6, 3, 1, 6, 3, 1],
+            "rpm": [600000.0, 300000.0, 100000.0, 600000.0, 300000.0, 100000.0],
             "enrichment": [None, None, None, 2.0, 0.5, None],
+            "log2_enrichment": [None, None, None, 1.0, -1.0, None],
         }
     )
-    assert_frame_equal(result[["round", "sequence", "enrichment"]], expected)
+    # GGGG is only in r1 and TTTT only in r2: their rows stay, without a value.
+    assert_frame_equal(fa.enrich(rounds), expected)
 
 
 def test_enrich_compares_only_neighbouring_rounds():
@@ -57,7 +46,7 @@ def test_enrich_compares_only_neighbouring_rounds():
         "r2": pd.DataFrame({"sequence": ["AAAA"], "rpm": [200.0]}),
         "r3": pd.DataFrame({"sequence": ["AAAA", "CCCC"], "rpm": [800.0, 400.0]}),
     }
-    result = fa.enrich(rounds, keep_missing=True)
+    result = fa.enrich(rounds)
     # CCCC is absent from r2, so its r3 row is not compared with r1.
     expected = pd.Series([None, None, 2.0, 4.0, None], name="enrichment")
     assert_series_equal(result["enrichment"], expected)
@@ -66,7 +55,7 @@ def test_enrich_compares_only_neighbouring_rounds():
 def test_enrich_keeps_a_column_only_one_round_has(rounds):
     rounds["r2"]["cluster"] = [1, 2, 3]
     result = fa.enrich(rounds)
-    expected = pd.Series([None, None, 1.0, 2.0], name="cluster")
+    expected = pd.Series([None, None, None, 1.0, 2.0, 3.0], name="cluster")
     assert_series_equal(result["cluster"], expected)
 
 
