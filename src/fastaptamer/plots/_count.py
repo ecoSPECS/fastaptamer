@@ -19,72 +19,7 @@ __all__ = [
     "plot_binned_abundance",
     "plot_cumulative_reads",
     "plot_length_histogram",
-    "plot_reads_per_rank",
 ]
-
-
-def plot_reads_per_rank(
-    table: pd.DataFrame, *, ax: Axes | None = None, **kwargs: Any
-) -> Axes:
-    """Plot the reads of each sequence, most-read first, on log axes.
-
-    The x axis is the position of the sequence in that order, 1 for the
-    most-read; sequences with the same reads each get their own position.
-
-    Parameters
-    ----------
-    table : pandas.DataFrame
-        Table with a ``reads`` column, such as the result of
-        :func:`fastaptamer.count`.
-    ax : matplotlib.axes.Axes, optional
-        Axes to draw on. By default a new figure is made.
-    **kwargs
-        Passed to :meth:`matplotlib.axes.Axes.plot`, for example ``color`` or
-        ``label``.
-
-    Returns
-    -------
-    matplotlib.axes.Axes
-        The axes drawn on.
-
-    Raises
-    ------
-    fastaptamer.errors.MissingColumnError
-        If ``table`` has no ``reads`` column.
-
-    Examples
-    --------
-    >>> import fastaptamer as fa
-    >>> path = fa.datasets.sample_fastq()
-    >>> counts = fa.count(path)
-    >>> ax = fa.plot_reads_per_rank(counts)
-    >>> ax.get_xlabel(), ax.get_ylabel()
-    ('rank', 'reads')
-
-    Several rounds on one plot: draw each on the same ``ax`` with a ``label``.
-
-    >>> import matplotlib.pyplot as plt
-    >>> path2 = fa.datasets.sample_fastq(2)
-    >>> counts2 = fa.count(path2)
-    >>> fig, ax = plt.subplots()
-    >>> ax = fa.plot_reads_per_rank(counts, ax=ax, label="round 1")
-    >>> ax = fa.plot_reads_per_rank(counts2, ax=ax, label="round 2")
-    >>> legend = ax.legend()
-    >>> [text.get_text() for text in legend.get_texts()]
-    ['round 1', 'round 2']
-    """
-    require_columns(table, ["reads"], caller="plot_reads_per_rank")
-    if ax is None:
-        _, ax = plt.subplots()
-
-    reads = table["reads"].sort_values(ascending=False).to_numpy()
-    positions = np.arange(1, len(reads) + 1)
-    ax.plot(positions, reads, **kwargs)
-    ax.set_xscale("log")
-    ax.set_yscale("log")
-    ax.set_xlabel("rank")
-    ax.set_ylabel("reads")
-    return ax
 
 
 def plot_cumulative_reads(
@@ -124,6 +59,18 @@ def plot_cumulative_reads(
     >>> ax = fa.plot_cumulative_reads(counts)
     >>> ax.lines[0].get_ydata()
     array([0.6, 0.8, 1. ])
+
+    Several rounds on one plot: draw each on the same ``ax`` with a ``label``.
+
+    >>> import matplotlib.pyplot as plt
+    >>> path2 = fa.datasets.sample_fastq(2)
+    >>> counts2 = fa.count(path2)
+    >>> fig, ax = plt.subplots()
+    >>> ax = fa.plot_cumulative_reads(counts, ax=ax, label="round 1")
+    >>> ax = fa.plot_cumulative_reads(counts2, ax=ax, label="round 2")
+    >>> legend = ax.legend()
+    >>> [text.get_text() for text in legend.get_texts()]
+    ['round 1', 'round 2']
     """
     require_columns(table, ["reads"], caller="plot_cumulative_reads")
     if ax is None:

@@ -6,15 +6,6 @@ from numpy.testing import assert_array_equal
 import fastaptamer as fa
 
 
-def test_reads_per_rank_draws_most_read_first():
-    table = pd.DataFrame({"reads": [2, 10, 1, 5]})
-    ax = fa.plot_reads_per_rank(table)
-    line = ax.lines[0]
-    assert_array_equal(line.get_xdata(), [1, 2, 3, 4])
-    assert_array_equal(line.get_ydata(), [10, 5, 2, 1])
-    assert (ax.get_xscale(), ax.get_yscale()) == ("log", "log")
-
-
 def test_cumulative_reads_draws_the_running_share():
     table = pd.DataFrame({"reads": [1, 6, 3]})
     ax = fa.plot_cumulative_reads(table)
@@ -81,7 +72,6 @@ def test_binned_abundance_rejects_bad_bins(bins):
 @pytest.mark.parametrize(
     "plot",
     [
-        fa.plot_reads_per_rank,
         fa.plot_cumulative_reads,
         fa.plot_length_histogram,
         fa.plot_binned_abundance,
@@ -97,7 +87,6 @@ def test_plot_draws_on_the_given_axes(plot):
 @pytest.mark.parametrize(
     "plot",
     [
-        fa.plot_reads_per_rank,
         fa.plot_cumulative_reads,
         fa.plot_length_histogram,
         fa.plot_binned_abundance,
@@ -113,7 +102,6 @@ def test_plot_passes_keywords_to_matplotlib(plot):
 @pytest.mark.parametrize(
     ("plot", "columns"),
     [
-        (fa.plot_reads_per_rank, {"length": [6]}),
         (fa.plot_cumulative_reads, {"length": [6]}),
         (fa.plot_length_histogram, {"reads": [3]}),
         (fa.plot_length_histogram, {"length": [6]}),

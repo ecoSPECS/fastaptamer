@@ -10,7 +10,6 @@ from fastaptamer.plots import (
     plot_binned_abundance,
     plot_cumulative_reads,
     plot_length_histogram,
-    plot_reads_per_rank,
 )
 
 __all__ = [
@@ -24,7 +23,6 @@ __all__ = [
     "plot_binned_abundance",
     "plot_cumulative_reads",
     "plot_length_histogram",
-    "plot_reads_per_rank",
     "read_table",
     "trim",
     "write_table",
