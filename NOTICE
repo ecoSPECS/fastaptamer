@@ -1,0 +1,28 @@
+fastaptamer
+Copyright (C) 2026 ecospecs authors.
+
+fastaptamer is a Python reimplementation, written in 2026, derived from two
+earlier tools:
+
+FASTAptamer
+    Copyright (C) 2014 Khalid K. Alam, Jonathan L. Chang and Donald H. Burke.
+    Licensed under the GNU General Public License, version 3.
+    https://github.com/FASTAptamer/FASTAptamer
+
+    Alam KK, Chang JL, Burke DH. FASTAptamer: A Bioinformatic Toolkit for
+    High-throughput Sequence Analysis of Combinatorial Selections.
+    Molecular Therapy - Nucleic Acids 4, e230 (2015).
+    https://doi.org/10.1038/mtna.2015.4
+
+FASTAptameR 2.0
+    Copyright (C) 2022 Skyler T. Kramer.
+    Licensed under the GNU General Public License, version 3 or later.
+    https://github.com/SkylerKramer/FASTAptameR-2.0
+
+    Kramer ST, Gruenke PR, Alam KK, Xu D, Burke DH. FASTAptameR 2.0: A web
+    tool for combinatorial sequence selections.
+    Molecular Therapy - Nucleic Acids 29, 862-870 (2022).
+    https://doi.org/10.1016/j.omtn.2022.08.030
+
+The combined work is distributed under the GNU General Public License,
+version 3 only (GPL-3.0-only). The full license text is in LICENSE.txt.
