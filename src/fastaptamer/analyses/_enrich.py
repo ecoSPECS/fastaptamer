@@ -17,8 +17,8 @@ def enrich(
 ) -> pd.DataFrame:
     """Compare each round of a selection with the round before it.
 
-    The result has one row per sequence and round, in round order and inside
-    a round in the order of its table, with the columns:
+    The round tables are stacked one below the other, in the order given.
+    The result has one row per sequence and round, with the columns:
 
     - ``round``: the round name.
     - every column of the round tables, unchanged. A column that only some
@@ -41,7 +41,7 @@ def enrich(
     Returns
     -------
     pandas.DataFrame
-        The rounds, one below the other.
+        The enrichment table.
 
     Raises
     ------
@@ -84,26 +84,24 @@ def enrich(
                 f"lists {repeated.iloc[0]!r} more than once."
             )
 
-    # The round tables one below the other, with the round name as a column.
-    stacked = (
-        pd.concat(rounds, names=["round"])
-        .reset_index(level="round")
-        .reset_index(drop=True)
-    )
     if not keep_missing:
-        # A sequence is listed at most once per round, so a sequence with one
-        # row per round is found in every round.
-        rounds_found = stacked.groupby("sequence")["sequence"].transform("size")
-        stacked = stacked[rounds_found == len(rounds)].reset_index(drop=True)
+        found = [set(table["sequence"]) for table in rounds.values()]
+        in_every_round = set.intersection(*found)
+        rounds = {
+            name: table[table["sequence"].isin(in_every_round)]
+            for name, table in rounds.items()
+        }
 
-    # Look up each row's sequence in the round just before; the first round
-    # has none, and an absent sequence comes back missing.
-    names = list(rounds)
-    round_before = dict(zip(names[1:], names[:-1], strict=True))
-    rpm = stacked.set_index(["round", "sequence"])["rpm"]
-    before = pd.MultiIndex.from_arrays(
-        [stacked["round"].map(round_before), stacked["sequence"]]
-    )
-    stacked["enrichment"] = stacked["rpm"] / rpm.reindex(before).to_numpy()
-    stacked["log2_enrichment"] = np.log2(stacked["enrichment"])
-    return stacked
+    # A round's enrichment is its rpm over the rpm of the same sequence in the
+    # round before. The first round has no round before.
+    enrichment = {}
+    rpm_before = pd.Series(dtype="float64")
+    for name, table in rounds.items():
+        enrichment[name] = table["rpm"] / table["sequence"].map(rpm_before)
+        rpm_before = table.set_index("sequence")["rpm"]
+
+    # The round tables one below the other, with the round name in front.
+    result = pd.concat(rounds, names=["round"])
+    result["enrichment"] = pd.concat(enrichment)
+    result["log2_enrichment"] = np.log2(result["enrichment"])
+    return result.reset_index(level="round").reset_index(drop=True)
