@@ -64,5 +64,7 @@ ty check
 - Work on a branch. Stage files by path; never `git add -A` or `git add .`.
 - Never commit `docs/superpowers/`, `legacy/` or `temp/`.
 - No AI attribution lines (`Co-Authored-By`, "Generated with") in commits.
+- Pull request descriptions fill in `.github/PULL_REQUEST_TEMPLATE.md` and add no
+  other headings; titles start with [ENH], [MNT], [DOC] or [BUG].
 
 Deliberate differences from the old tools: `docs/differences-from-fastaptamer.md`.
