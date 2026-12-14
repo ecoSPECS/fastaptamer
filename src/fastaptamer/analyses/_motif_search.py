@@ -3,13 +3,12 @@
 # Derived from FASTAptamer and FASTAptameR 2.0; see NOTICE.
 """Finding the sequences in a table that contain given motifs."""
 
+import re
 from collections.abc import Sequence
-from itertools import pairwise
 from typing import Literal
 
 import numpy as np
 import pandas as pd
-from numpy.lib.stride_tricks import sliding_window_view
 
 from fastaptamer._validation import require_columns
 from fastaptamer.errors import InvalidTableError
@@ -34,102 +33,64 @@ def _check_sequences(sequences: pd.Series) -> None:
         )
 
 
-def _letter_matrix(sequences: pd.Series) -> np.ndarray:
-    """Return the upper-cased letters of ``sequences``, one letter per cell.
+def _pattern_regex(pattern: str, degenerate: bool) -> re.Pattern[str]:
+    """Return ``pattern`` as a regular expression that ignores letter case.
 
-    The result is a str array of shape (n_sequences, n_positions), where
-    n_positions is the length of the longest sequence (at least 1, the
-    narrowest numpy str). numpy stores every string in the same fixed width
-    of n_positions characters and fills the unused end of a shorter one with
-    empty characters. Reading that storage one character per cell gives the
-    matrix; the empty cells read as ``""`` and match no pattern letter.
+    Each letter of the pattern becomes one position of the expression. With
+    ``degenerate``, T and U match each other and a code matches its bases, so
+    ``"GRG"`` becomes ``G[AG]G``; any other letter matches only itself.
     """
-    upper = sequences.str.upper()
-    n_positions = upper.str.len().to_numpy().max(initial=1)
-    text = upper.to_numpy(dtype=f"U{n_positions}")
-    return text.view("U1").reshape(len(sequences), n_positions)
+    bases = {}
+    if degenerate:
+        bases = {
+            "T": "TU",
+            "U": "TU",
+            "R": "AG",
+            "Y": "CTU",
+            "S": "CG",
+            "W": "ATU",
+            "K": "GTU",
+            "M": "AC",
+            "B": "CGTU",
+            "D": "AGTU",
+            "H": "ACTU",
+            "V": "ACG",
+            "N": "ACGTU",
+        }
+    positions = [
+        f"[{bases[letter]}]" if letter in bases else re.escape(letter)
+        for letter in pattern.upper()
+    ]
+    return re.compile("".join(positions), re.IGNORECASE)
 
 
-def _letter_choices(pattern: str, degenerate: bool) -> list[list[str]]:
-    """Return, for each letter of ``pattern``, the sequence letters it matches.
+def _highlight(sequence: str, regexes: Sequence[re.Pattern[str]]) -> str:
+    """Return ``sequence`` with the letters the regexes match in parentheses.
 
-    Sequence letters are upper case. With ``degenerate``, T and U match each
-    other and a code matches its bases; any other letter matches itself.
+    First every letter inside a match of any regex is marked as covered.
+    Then each run of covered letters gets one pair of parentheses, so matches
+    that overlap or touch share a pair.
     """
-    letters = pattern.upper()
-    if not degenerate:
-        return [[letter] for letter in letters]
-    bases = {
-        "T": "TU",
-        "U": "TU",
-        "R": "AG",
-        "Y": "CTU",
-        "S": "CG",
-        "W": "ATU",
-        "K": "GTU",
-        "M": "AC",
-        "B": "CGTU",
-        "D": "AGTU",
-        "H": "ACTU",
-        "V": "ACG",
-        "N": "ACGTU",
-    }
-    return [list(bases.get(letter, letter)) for letter in letters]
+    covered = [False] * len(sequence)
+    for regex in regexes:
+        found = regex.search(sequence)
+        while found:
+            covered[found.start() : found.end()] = [True] * len(found.group())
+            # Search again from the next letter, to find overlapping matches.
+            found = regex.search(sequence, found.start() + 1)
 
-
-def _pattern_starts(letters: np.ndarray, pattern: str, degenerate: bool) -> np.ndarray:
-    """Return where ``pattern`` starts in each row of ``letters``.
-
-    ``letters`` is a (n_sequences, n_positions) array from `_letter_matrix`.
-    The result is a bool array of the same shape, True at a position where
-    the whole pattern lies in the sequence from that position on. Each
-    window of ``len(pattern)`` cells is compared with the pattern, letter
-    by letter; a window that runs past the end of a sequence holds ``""``,
-    which no pattern letter matches.
-    """
-    choices = _letter_choices(pattern, degenerate)
-    padded = np.pad(letters, [(0, 0), (0, len(pattern) - 1)], constant_values="")
-    windows = sliding_window_view(padded, len(pattern), axis=1)
-    starts = np.ones(letters.shape, dtype=bool)
-    for offset, allowed in enumerate(choices):
-        starts &= np.isin(windows[:, :, offset], allowed)
-    return starts
-
-
-def _covered_letters(starts: list[np.ndarray], patterns: Sequence[str]) -> np.ndarray:
-    """Return which letters lie inside an occurrence of any pattern.
-
-    ``starts`` holds, for each pattern, the (n_sequences, n_positions) bool
-    array from `_pattern_starts`. The result has the same shape and is True
-    at a letter if a pattern starts at it or within ``len(pattern) - 1``
-    letters before it.
-    """
-    covered = np.zeros(starts[0].shape, dtype=bool)
-    for found, pattern in zip(starts, patterns, strict=True):
-        padded = np.pad(found, [(0, 0), (len(pattern) - 1, 0)], constant_values=False)
-        windows = sliding_window_view(padded, len(pattern), axis=1)
-        for offset in range(len(pattern)):
-            covered |= windows[:, :, offset]
-    return covered
-
-
-def _wrap_covered(sequences: pd.Series, covered: np.ndarray) -> list[str]:
-    """Return ``sequences`` with each stretch of covered letters in parentheses.
-
-    ``covered`` is the (n_sequences, n_positions) bool array from
-    `_covered_letters`, False past the end of each sequence. Cutting a
-    sequence wherever its row of ``covered`` changes gives stretches that
-    alternate between not covered and covered, starting with one that is not
-    covered and may be empty.
-    """
-    changes = np.diff(covered, axis=1, prepend=False, append=False)
     wrapped = []
-    for sequence, row in zip(sequences, changes, strict=True):
-        cuts = [0, *np.flatnonzero(row).tolist(), len(sequence)]
-        stretches = [sequence[start:end] for start, end in pairwise(cuts)]
-        stretches[1::2] = [f"({stretch})" for stretch in stretches[1::2]]
-        wrapped.append("".join(stretches))
-    return wrapped
+    inside = False
+    for letter, is_covered in zip(sequence, covered, strict=True):
+        if is_covered and not inside:
+            wrapped.append("(")
+        if inside and not is_covered:
+            wrapped.append(")")
+        wrapped.append(letter)
+        inside = is_covered
+    if inside:
+        wrapped.append(")")
+    return "".join(wrapped)
 
 
 def motif_search(
@@ -211,13 +172,13 @@ def motif_search(
     if match not in ("all", "any"):
         raise ValueError(f"match must be 'all' or 'any'; got {match!r}.")
 
-    letters = _letter_matrix(table["sequence"])
-    starts = [_pattern_starts(letters, pattern, degenerate) for pattern in patterns]
-    contains = np.stack([found.any(axis=1) for found in starts])
+    regexes = [_pattern_regex(pattern, degenerate) for pattern in patterns]
+    contains = np.stack([table["sequence"].str.contains(regex) for regex in regexes])
     keep = contains.all(axis=0) if match == "all" else contains.any(axis=0)
     result = table.loc[keep].reset_index(drop=True)
 
     if highlight:
-        covered = _covered_letters([found[keep] for found in starts], patterns)
-        result["sequence"] = _wrap_covered(result["sequence"], covered)
+        result["sequence"] = [
+            _highlight(sequence, regexes) for sequence in result["sequence"]
+        ]
     return result
