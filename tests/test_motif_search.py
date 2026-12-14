@@ -42,17 +42,17 @@ def test_motif_search_treats_rna_dna_and_letter_case_as_the_same():
     assert sequences(fa.motif_search(table, "gggUU")) == ["aaggguu", "AAGGGTT"]
 
 
-@pytest.mark.parametrize(
-    "alphabet, found", [("nucleotide", ["AAGTA"]), ("amino_acid", ["RGD"])]
-)
-def test_motif_search_amino_acid_alphabet_reads_letters_literally(alphabet, found):
+@pytest.mark.parametrize("degenerate, found", [(True, ["AAGTA"]), (False, ["RGD"])])
+def test_motif_search_without_degenerate_codes_reads_letters_literally(
+    degenerate, found
+):
     table = pd.DataFrame({"sequence": ["AAGTA", "RGD"]})
-    assert sequences(fa.motif_search(table, "RGD", alphabet=alphabet)) == found
+    assert sequences(fa.motif_search(table, "RGD", degenerate=degenerate)) == found
 
 
 def test_motif_search_matches_other_characters_literally():
     table = pd.DataFrame({"sequence": ["AC*", "ACG"]})
-    assert sequences(fa.motif_search(table, "C*", alphabet="amino_acid")) == ["AC*"]
+    assert sequences(fa.motif_search(table, "C*", degenerate=False)) == ["AC*"]
 
 
 @pytest.mark.parametrize(
@@ -76,9 +76,15 @@ def test_motif_search_highlight_wraps_matches_and_merges_overlaps(
         ([], {}),
         ([""], {}),
         ("GGG", {"match": "some"}),
-        ("GGG", {"alphabet": "dna"}),
     ],
 )
 def test_motif_search_rejects_empty_patterns_and_unknown_options(patterns, kwargs):
     with pytest.raises(ValueError):
         fa.motif_search(TABLE, patterns, **kwargs)
+
+
+@pytest.mark.parametrize("value", [None, 5])
+def test_motif_search_rejects_a_sequence_that_is_missing_or_not_text(value):
+    table = pd.DataFrame({"sequence": ["AAGGGTT", value]})
+    with pytest.raises(fa.errors.InvalidTableError, match="sequence"):
+        fa.motif_search(table, "GGG")
