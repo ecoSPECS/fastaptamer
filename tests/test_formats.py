@@ -26,6 +26,19 @@ def test_table_written_then_read_is_unchanged_at_full_precision(
     assert_frame_equal(fa.read_table(tmp_path / name), table, check_exact=True)
 
 
+@pytest.mark.parametrize("name", ["clusters.csv", "clusters.tsv", "clusters.parquet"])
+def test_cluster_table_with_an_unclustered_sequence_reads_back_with_integer_clusters(
+    tmp_path, name
+):
+    table = TINY.assign(
+        cluster=pd.array([1, 1, None], dtype="Int64"),
+        rank_in_cluster=pd.array([1, 2, None], dtype="Int64"),
+        seed_distance=pd.array([0, 1, None], dtype="Int64"),
+    )
+    fa.write_table(table, tmp_path / name)
+    assert_frame_equal(fa.read_table(tmp_path / name), table, check_exact=True)
+
+
 def test_write_fasta_uses_the_old_header_with_rpm_rounded_to_two_decimals(
     write_fastq, tmp_path
 ):

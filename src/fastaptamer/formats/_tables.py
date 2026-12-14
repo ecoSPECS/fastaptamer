@@ -20,7 +20,8 @@ def read_table(path: str | os.PathLike) -> pd.DataFrame:
 
     The format follows the extension: ``.csv``, ``.tsv``, ``.parquet``, or
     ``.fasta`` / ``.fa`` for the old FASTAptamer format. CSV and TSV values
-    are read back at full precision, so a table written by
+    are read back at full precision, and a column of whole numbers with gaps
+    comes back as nullable ``Int64``, so a table written by
     :func:`write_table` reads back unchanged. Parquet needs ``pyarrow``.
 
     Parameters
@@ -57,13 +58,31 @@ def read_table(path: str | os.PathLike) -> pd.DataFrame:
     1     TTGT      1     2  250000.0       4
     """
     extension = Path(path).suffix.lower()
-    # From pandas 3.1 every float is parsed with the round-trip converter, so
-    # rpm reads back exactly as written; the old float_precision argument is
-    # deprecated.
-    if extension == ".csv":
-        return pd.read_csv(path)
-    if extension == ".tsv":
-        return pd.read_csv(path, sep="\t")
+    if extension in (".csv", ".tsv"):
+        separator = "," if extension == ".csv" else "\t"
+        # From pandas 3.1 every float is parsed with the round-trip converter,
+        # so rpm reads back exactly as written; the old float_precision
+        # argument is deprecated.
+        table = pd.read_csv(path, sep=separator)
+        # A nullable integer column, such as cluster with NC rows, is written
+        # as "1" and "" and so is read as float64. Read the columns with gaps
+        # again with nullable dtypes, which keep whole numbers apart from
+        # decimals, and take back the ones that come out Int64.
+        gapped = [
+            name
+            for name, column in table.items()
+            if column.dtype == "float64"
+            and column.isna().any()
+            and column.notna().any()
+        ]
+        if gapped:
+            nullable = pd.read_csv(
+                path, sep=separator, usecols=gapped, dtype_backend="numpy_nullable"
+            )
+            for name in gapped:
+                if nullable[name].dtype == "Int64":
+                    table[name] = nullable[name]
+        return table
     if extension == ".parquet":
         return pd.read_parquet(path, engine="pyarrow")
     if extension in (".fasta", ".fa"):
