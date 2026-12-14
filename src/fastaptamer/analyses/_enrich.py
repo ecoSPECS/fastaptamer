@@ -12,13 +12,11 @@ from fastaptamer.errors import InvalidTableError
 __all__ = ["enrich"]
 
 
-def enrich(
-    rounds: dict[str, pd.DataFrame], *, keep_missing: bool = False
-) -> pd.DataFrame:
+def enrich(rounds: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """Compare each round of a selection with the round before it.
 
-    The result has one row per sequence and round, first round first, with
-    the columns:
+    The result has every row of every round, first round first, with the
+    columns:
 
     - ``round``: the round name.
     - every column of the round tables, unchanged. A column that only some
@@ -34,9 +32,6 @@ def enrich(
         Round name to table, in selection order, for example
         ``{"r1": counts1, "r2": counts2}``. Each table needs ``sequence`` and
         ``rpm`` columns, such as the result of :func:`fastaptamer.count`.
-    keep_missing : bool, default False
-        If False, keep only the sequences found in every round. If True, keep
-        every row of every round.
 
     Returns
     -------
@@ -66,8 +61,18 @@ def enrich(
       round sequence       rpm  enrichment
     0    r1   ACGTAC  600000.0         NaN
     1    r1   ACGTAA  200000.0         NaN
-    2    r2   ACGTAA  600000.0    3.000000
-    3    r2   ACGTAC  200000.0    0.333333
+    2    r1   TTGTAC  200000.0         NaN
+    3    r2   ACGTAA  600000.0    3.000000
+    4    r2   ACGTAC  200000.0    0.333333
+    5    r2   GGGTAC  200000.0         NaN
+
+    Only the rows that have an enrichment:
+
+    >>> with_value = enriched.dropna(subset="enrichment")
+    >>> with_value[["round", "sequence", "enrichment"]]
+      round sequence  enrichment
+    3    r2   ACGTAA    3.000000
+    4    r2   ACGTAC    0.333333
     """
     if not isinstance(rounds, dict):
         raise TypeError(
@@ -83,16 +88,6 @@ def enrich(
                 f"enrich() needs each sequence once per round; round {name!r} "
                 f"lists {repeated.iloc[0]!r} more than once."
             )
-
-    if not keep_missing:
-        # Keep the sequences that every round has. Rounds with AAAA, CCCC,
-        # GGGG and with CCCC, AAAA, TTTT both have only AAAA and CCCC.
-        found = [set(table["sequence"]) for table in rounds.values()]
-        in_every_round = set.intersection(*found)
-        rounds = {
-            name: table[table["sequence"].isin(in_every_round)]
-            for name, table in rounds.items()
-        }
 
     # A round's enrichment column is its rpm over the rpm of the same sequence
     # in the round before. rpm_before maps sequence to that rpm; it is empty
