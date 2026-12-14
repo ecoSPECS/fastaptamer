@@ -2,10 +2,25 @@ name: CI
 
 on:
   push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
   pull_request:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
+  # Allows the workflow to be started by hand, with the full test matrix.
+  workflow_dispatch:
+
+# A new push to the same branch cancels the run that is still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  lint:
+  code-quality:
+    name: code-quality
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -15,24 +30,24 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - name: Install
         run: uv pip install --system -e ".[dev]"
-      - name: Ruff lint
-        run: ruff check .
-      - name: Ruff format
-        run: ruff format --check .
-      - name: Type check
-        run: ty check
+      - name: Run the pre-commit hooks on every file
+        run: pre-commit run --all-files --color always --show-diff-on-failure
 
+  # Every pull request: the oldest and the newest supported Python on Linux,
+  # and Windows (line endings and paths differ there).
   test:
+    needs: code-quality
+    name: test (${{ matrix.os }}, ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        python-version: ["3.13", "3.14", "3.15"]
         include:
-          - os: windows-latest
+          - os: ubuntu-latest
             python-version: "3.13"
-          - os: macos-latest
+          - os: ubuntu-latest
+            python-version: "3.15"
+          - os: windows-latest
             python-version: "3.13"
     steps:
       - uses: actions/checkout@v7
@@ -40,6 +55,32 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           allow-prereleases: true
+      - uses: astral-sh/setup-uv@v7
+      - name: Install
+        run: uv pip install --system -e ".[dev]"
+      - name: Test
+        run: pytest
+
+  # Only after a merge to main, or when started by hand: macOS (its runners are
+  # the slowest to start) and the middle Python version.
+  test-after-merge:
+    needs: code-quality
+    if: github.event_name != 'pull_request'
+    name: test (${{ matrix.os }}, ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            python-version: "3.13"
+          - os: ubuntu-latest
+            python-version: "3.14"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
       - uses: astral-sh/setup-uv@v7
       - name: Install
         run: uv pip install --system -e ".[dev]"
