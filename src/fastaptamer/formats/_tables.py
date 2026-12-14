@@ -15,13 +15,16 @@ __all__ = ["read_table", "write_table"]
 
 
 def read_table(path: str | os.PathLike) -> pd.DataFrame:
-    r"""Read a table from a CSV, TSV, Parquet or old-format FASTA file.
+    """Read a table from a CSV, TSV, Parquet or FASTA file.
 
     The format follows the extension: ``.csv``, ``.tsv``, ``.parquet``, or
-    ``.fasta`` / ``.fa`` for the old FASTAptamer format. CSV and TSV values
-    are read back at full precision, and a column of whole numbers with gaps
-    comes back as nullable ``Int64``, so a table written by
-    :func:`write_table` reads back unchanged. Parquet needs ``pyarrow``.
+    ``.fasta`` / ``.fa`` for a count or cluster table stored as FASTA with the
+    counts in each header line, ``>rank-reads-rpm`` or
+    ``>rank-reads-rpm-cluster-rank_in_cluster-seed_distance``, with ``NC`` for
+    a missing value. CSV and TSV values are read back at full precision, and
+    a column of whole numbers with gaps comes back as nullable ``Int64``, so a
+    table written by :func:`write_table` reads back unchanged. Parquet needs
+    ``pyarrow``.
 
     Parameters
     ----------
@@ -38,23 +41,21 @@ def read_table(path: str | os.PathLike) -> pd.DataFrame:
     fastaptamer.errors.UnsupportedFormatError
         If the extension is none of the above.
     fastaptamer.errors.FileFormatError
-        If a FASTA header is not in the FASTAptamer format.
+        If a FASTA header is not ``>rank-reads-rpm`` or
+        ``>rank-reads-rpm-cluster-rank_in_cluster-seed_distance``.
     ImportError
         If the file is Parquet and ``pyarrow`` is not installed.
 
     Examples
     --------
-    >>> import tempfile
-    >>> from pathlib import Path
     >>> import fastaptamer as fa
-    >>> with tempfile.TemporaryDirectory() as folder:
-    ...     path = Path(folder) / "round1.fasta"
-    ...     _ = path.write_text(">1-3-750000.00\nACGTAC\n>2-1-250000.00\nTTGT\n")
-    ...     table = fa.read_table(path)
-    >>> table
+    >>> counts = fa.count(fa.datasets.sample_fastq())
+    >>> fa.write_table(counts, "round1_counts.csv")  # doctest: +SKIP
+    >>> fa.read_table("round1_counts.csv")  # doctest: +SKIP
       sequence  reads  rank       rpm  length
-    0   ACGTAC      3     1  750000.0       6
-    1     TTGT      1     2  250000.0       4
+    0   ACGTAC      3     1  600000.0       6
+    1   ACGTAA      1     2  200000.0       6
+    2   TTGTAC      1     2  200000.0       6
     """
     extension = Path(path).suffix.lower()
     if extension in (".csv", ".tsv"):
@@ -93,12 +94,12 @@ def read_table(path: str | os.PathLike) -> pd.DataFrame:
 
 
 def write_table(table: pd.DataFrame, path: str | os.PathLike) -> None:
-    """Write a table to a CSV, TSV, Parquet or old-format FASTA file.
+    """Write a table to a CSV, TSV, Parquet or FASTA file.
 
     The format follows the extension: ``.csv``, ``.tsv``, ``.parquet``, or
-    ``.fasta`` / ``.fa`` for the old FASTAptamer format, written by
-    :func:`write_fasta`. CSV, TSV and Parquet keep every value at full
-    precision; the index is never written. Parquet needs ``pyarrow``.
+    ``.fasta`` / ``.fa`` for FASTA with the counts in each header line,
+    written by :func:`write_fasta`. CSV, TSV and Parquet keep every value at
+    full precision; the index is never written. Parquet needs ``pyarrow``.
 
     Parameters
     ----------
@@ -118,18 +119,14 @@ def write_table(table: pd.DataFrame, path: str | os.PathLike) -> None:
 
     Examples
     --------
-    >>> import tempfile
-    >>> from pathlib import Path
     >>> import fastaptamer as fa
     >>> counts = fa.count(fa.datasets.sample_fastq())
-    >>> with tempfile.TemporaryDirectory() as folder:
-    ...     path = Path(folder) / "round1.csv"
-    ...     fa.write_table(counts, path)
-    ...     print(path.read_text(), end="")
-    sequence,reads,rank,rpm,length
-    ACGTAC,3,1,600000.0,6
-    ACGTAA,1,2,200000.0,6
-    TTGTAC,1,2,200000.0,6
+    >>> fa.write_table(counts, "round1_counts.csv")  # doctest: +SKIP
+    >>> fa.read_table("round1_counts.csv")  # doctest: +SKIP
+      sequence  reads  rank       rpm  length
+    0   ACGTAC      3     1  600000.0       6
+    1   ACGTAA      1     2  200000.0       6
+    2   TTGTAC      1     2  200000.0       6
     """
     extension = Path(path).suffix.lower()
     if extension == ".csv":

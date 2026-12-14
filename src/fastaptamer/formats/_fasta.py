@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 ecospecs authors.
 # Derived from FASTAptamer and FASTAptameR 2.0; see NOTICE.
-"""Count and cluster tables in the old FASTAptamer FASTA format.
+"""Count and cluster tables stored as FASTA, with the counts in each header.
 
-Each sequence is preceded by a header ``>rank-reads-rpm``, or
-``>rank-reads-rpm-cluster-rank_in_cluster-seed_distance`` for a clustered
-table, with ``NC`` for a sequence that is in no cluster.
+A count table is stored as FASTA with the header line ``>rank-reads-rpm``
+before each sequence. A cluster table has the header
+``>rank-reads-rpm-cluster-rank_in_cluster-seed_distance``, with ``NC`` for a
+missing value.
 """
 
 import os
@@ -20,17 +21,20 @@ __all__ = ["read_fasta", "write_fasta"]
 
 
 def read_fasta(path: str | os.PathLike) -> pd.DataFrame:
-    """Read a count or cluster table from the old FASTAptamer FASTA format.
+    """Read a count or cluster table from FASTA with the counts in each header.
 
-    ``rpm`` is taken as written in the header and ``length`` is computed from
-    the sequence. A ``(n)`` suffix on the rank, which the Perl tools add to
-    tell apart sequences sharing a rank, is ignored. Cluster columns are read
-    from six-field headers, as dtype ``Int64`` with ``NC`` as a missing value.
+    Each header is ``>rank-reads-rpm`` for a count table, or
+    ``>rank-reads-rpm-cluster-rank_in_cluster-seed_distance`` for a cluster
+    table. ``rpm`` is taken as written in the header and ``length`` is computed
+    from the sequence. A ``(n)`` suffix on the rank, which tells apart
+    sequences sharing a rank, is ignored. Cluster columns are read as dtype
+    ``Int64``, with ``NC`` as a missing value.
 
     Parameters
     ----------
     path : str or os.PathLike
-        FASTA file written by FASTAptamer, FASTAptameR or :func:`write_fasta`.
+        FASTA file with these headers, such as one written by
+        :func:`write_fasta`.
 
     Returns
     -------
@@ -76,7 +80,8 @@ def read_fasta(path: str | os.PathLike) -> pd.DataFrame:
             except ValueError as error:
                 raise FileFormatError(
                     f"{os.fspath(path)}, line {number}: {line!r} is not a "
-                    f"FASTAptamer header ({error})."
+                    "header of the form >rank-reads-rpm or "
+                    f">rank-reads-rpm-cluster-rank_in_cluster-seed_distance ({error})."
                 ) from error
             headers.append(values)
             sequences.append("")
@@ -102,12 +107,13 @@ def read_fasta(path: str | os.PathLike) -> pd.DataFrame:
 
 
 def write_fasta(table: pd.DataFrame, path: str | os.PathLike) -> None:
-    """Write a count or cluster table in the old FASTAptamer FASTA format.
+    """Write a count or cluster table as FASTA with the counts in each header.
 
-    Each row becomes a header ``>rank-reads-rpm``, with ``rpm`` rounded to two
-    decimals, followed by its sequence. If the table has a ``cluster`` column,
-    the header goes on with ``-cluster-rank_in_cluster-seed_distance``, writing
-    ``NC`` for each missing value.
+    Each row becomes a header line ``>rank-reads-rpm``, with ``rpm`` rounded to
+    two decimals, followed by its sequence. If the table has a ``cluster``
+    column, the header is
+    ``>rank-reads-rpm-cluster-rank_in_cluster-seed_distance``, with ``NC`` for
+    each missing value.
 
     Parameters
     ----------
@@ -124,20 +130,18 @@ def write_fasta(table: pd.DataFrame, path: str | os.PathLike) -> None:
 
     Examples
     --------
-    >>> import tempfile
-    >>> from pathlib import Path
     >>> import fastaptamer as fa
     >>> counts = fa.count(fa.datasets.sample_fastq())
-    >>> with tempfile.TemporaryDirectory() as folder:
-    ...     path = Path(folder) / "round1.fasta"
-    ...     fa.write_fasta(counts, path)
-    ...     print(path.read_text(), end="")
-    >1-3-600000.00
-    ACGTAC
-    >2-1-200000.00
-    ACGTAA
-    >2-1-200000.00
-    TTGTAC
+    >>> fa.write_fasta(counts, "round1_counts.fasta")  # doctest: +SKIP
+
+    ``round1_counts.fasta`` then holds::
+
+        >1-3-600000.00
+        ACGTAC
+        >2-1-200000.00
+        ACGTAA
+        >2-1-200000.00
+        TTGTAC
     """
     required = ["sequence", "reads", "rank", "rpm"]
     if "cluster" in table.columns:

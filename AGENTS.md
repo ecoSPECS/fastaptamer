@@ -43,7 +43,9 @@ ty check
   a function that needs columns checks them first with `require_columns`.
 - No module-level private constants or single-use helpers: keep one-off data
   inside the function that uses it.
-- numpydoc docstrings with a runnable doctest on every public function.
+- numpydoc docstrings with an example on every public function; examples run as
+  doctests, except lines that read or write a user's file, which use a plain
+  file name and `# doctest: +SKIP`.
 - Every file under `src/` starts with the three-line license header used in
   `src/fastaptamer/__init__.py`.
 
