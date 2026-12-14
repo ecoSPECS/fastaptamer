@@ -34,7 +34,8 @@ def sample_fastq(round_number: int = 1) -> Path:
     Examples
     --------
     >>> import fastaptamer as fa
-    >>> fa.datasets.sample_fastq().name
+    >>> path = fa.datasets.sample_fastq()
+    >>> path.name
     'round1.fastq'
     """
     rounds = (1, 2)

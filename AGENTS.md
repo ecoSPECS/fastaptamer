@@ -41,8 +41,14 @@ ty check
 - Analyses return pandas DataFrames with the default index.
 - Column names are plain lowercase strings (`"sequence"`, `"reads"`, ...);
   a function that needs columns checks them first with `require_columns`.
-- No module-level private constants or single-use helpers: keep one-off data
-  inside the function that uses it.
+- No module-level private constants and no one-line wrapper functions used once:
+  keep one-off data inside the function that uses it. A real step of an
+  algorithm is its own private function, with a docstring saying what goes in
+  and what comes out.
+- Private helper functions are defined above the function that uses them, in
+  order of use.
+- Docstring examples take one step per line: load the data into a variable,
+  then use it.
 - numpydoc docstrings with an example on every public function; examples run as
   doctests, except lines that read or write a user's file, which use a plain
   file name and `# doctest: +SKIP`.
