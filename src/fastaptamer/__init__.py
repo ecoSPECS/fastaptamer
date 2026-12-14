@@ -5,7 +5,7 @@
 
 from fastaptamer import datasets, errors
 from fastaptamer.analyses import cluster, count, enrich, motif_search
-from fastaptamer.formats import read_table, write_table
+from fastaptamer.formats import read_table, trim, write_table
 
 __all__ = [
     "__version__",
@@ -16,6 +16,7 @@ __all__ = [
     "errors",
     "motif_search",
     "read_table",
+    "trim",
     "write_table",
 ]
 

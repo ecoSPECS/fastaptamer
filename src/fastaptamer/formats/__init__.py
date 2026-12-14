@@ -4,5 +4,6 @@
 """Formats: reading and writing sequence and table files."""
 
 from fastaptamer.formats._tables import read_table, write_table
+from fastaptamer.formats._trim import trim
 
-__all__ = ["read_table", "write_table"]
+__all__ = ["read_table", "trim", "write_table"]

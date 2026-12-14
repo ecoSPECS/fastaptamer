@@ -34,7 +34,7 @@ ty check
   plots in `plots/`, the CLI in `cli/`.
 - Faces (CLI, plots) never compute. Analyses never read or write files or print.
 - Only `formats/_reads.py` imports dnaio; only `analyses/_cluster.py` imports
-  rapidfuzz.
+  rapidfuzz; only `formats/_trim.py` runs cutadapt.
 
 ## Tables and code
 
