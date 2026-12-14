@@ -33,7 +33,7 @@ def _scorer(metric: str) -> Callable[..., int]:
 
 def _distances_to_seed(
     seed: str,
-    others: list[str],
+    others: np.ndarray,
     *,
     metric: str,
     max_distance: int,
@@ -77,15 +77,13 @@ def _assign_clusters(
     clusters = np.full(len(sequences), np.nan)
     seed_distances = np.full(len(sequences), np.nan)
     unassigned = np.arange(len(sequences))  # positions, in order
+    waiting = sequences  # the sequences at those positions
     number = 0
     while len(unassigned) > 0 and (max_clusters is None or number < max_clusters):
         number += 1
         seed, others = unassigned[0], unassigned[1:]
         distances = _distances_to_seed(
-            sequences[seed],
-            sequences[others].tolist(),
-            metric=metric,
-            max_distance=max_distance,
+            waiting[0], waiting[1:], metric=metric, max_distance=max_distance
         )
         joins = distances <= max_distance
 
@@ -94,6 +92,7 @@ def _assign_clusters(
         clusters[others[joins]] = number
         seed_distances[others[joins]] = distances[joins]
         unassigned = others[~joins]
+        waiting = waiting[1:][~joins]
 
         if progress is not None:
             progress(len(sequences) - len(unassigned), len(sequences))
@@ -165,6 +164,13 @@ def cluster(
     ValueError
         If ``metric`` is an unknown name, ``max_distance`` or ``min_reads`` is
         below 0, or ``max_clusters`` is below 1.
+
+    Notes
+    -----
+    Every cluster needs one pass over the sequences that are not in a cluster
+    yet, so the run time grows with the number of clusters times the number
+    of sequences. Raising ``min_reads`` or setting ``max_clusters`` keeps it
+    short.
 
     Examples
     --------
