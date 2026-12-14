@@ -8,11 +8,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from fastaptamer._columns import require_columns
 from fastaptamer.errors import UnsupportedFormatError
 from fastaptamer.formats._fasta import read_fasta, write_fasta
 
-__all__ = ["read_counts", "read_table", "write_table"]
+__all__ = ["read_table", "write_table"]
 
 
 def read_table(path: str | os.PathLike) -> pd.DataFrame:
@@ -91,50 +90,6 @@ def read_table(path: str | os.PathLike) -> pd.DataFrame:
         f"Cannot read {os.fspath(path)}: the extension {extension or '(none)'!r} "
         "is not one of .csv, .tsv, .parquet, .fasta or .fa."
     )
-
-
-def read_counts(path: str | os.PathLike) -> pd.DataFrame:
-    """Read a count table, as :func:`read_table` does, and check its columns.
-
-    Parameters
-    ----------
-    path : str or os.PathLike
-        CSV, TSV, Parquet or old-format FASTA file.
-
-    Returns
-    -------
-    pandas.DataFrame
-        The table, which has at least the columns ``sequence``, ``reads``,
-        ``rank``, ``rpm`` and ``length``.
-
-    Raises
-    ------
-    fastaptamer.errors.MissingColumnError
-        If one of those columns is absent.
-    fastaptamer.errors.UnsupportedFormatError
-        If the extension is not one :func:`read_table` reads.
-
-    Examples
-    --------
-    >>> import tempfile
-    >>> from pathlib import Path
-    >>> import fastaptamer as fa
-    >>> counts = fa.count(fa.datasets.sample_fastq())
-    >>> with tempfile.TemporaryDirectory() as folder:
-    ...     path = Path(folder) / "round1.tsv"
-    ...     fa.write_table(counts, path)
-    ...     again = fa.read_counts(path)
-    >>> again[["sequence", "reads", "rank"]]
-      sequence  reads  rank
-    0   ACGTAC      3     1
-    1   ACGTAA      1     2
-    2   TTGTAC      1     2
-    """
-    table = read_table(path)
-    require_columns(
-        table, ["sequence", "reads", "rank", "rpm", "length"], caller="read_counts"
-    )
-    return table
 
 
 def write_table(table: pd.DataFrame, path: str | os.PathLike) -> None:

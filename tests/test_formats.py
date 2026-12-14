@@ -3,7 +3,7 @@ import pytest
 from pandas.testing import assert_frame_equal
 
 import fastaptamer as fa
-from fastaptamer.errors import MissingColumnError, UnsupportedFormatError
+from fastaptamer.errors import UnsupportedFormatError
 
 TINY = pd.DataFrame(
     {
@@ -74,12 +74,6 @@ def test_clustered_fasta_round_trips_with_nc_for_unclustered_sequences(tmp_path)
     assert_frame_equal(table, expected)
     fa.write_fasta(table, tmp_path / "again.fasta")
     assert (tmp_path / "again.fasta").read_text() == text
-
-
-def test_read_counts_rejects_a_table_without_count_columns(tmp_path):
-    TINY.drop(columns="reads").to_csv(tmp_path / "bad.csv", index=False)
-    with pytest.raises(MissingColumnError, match="reads"):
-        fa.read_counts(tmp_path / "bad.csv")
 
 
 @pytest.mark.parametrize("action", ["read", "write"])

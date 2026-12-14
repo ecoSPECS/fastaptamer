@@ -4,6 +4,6 @@
 """Formats: reading and writing sequence and table files."""
 
 from fastaptamer.formats._fasta import write_fasta
-from fastaptamer.formats._tables import read_counts, read_table, write_table
+from fastaptamer.formats._tables import read_table, write_table
 
-__all__ = ["read_counts", "read_table", "write_fasta", "write_table"]
+__all__ = ["read_table", "write_fasta", "write_table"]
