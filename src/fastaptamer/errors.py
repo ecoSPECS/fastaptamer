@@ -4,6 +4,7 @@
 """Exceptions raised by fastaptamer."""
 
 __all__ = [
+    "CutadaptError",
     "FastaptamerError",
     "FileFormatError",
     "InvalidTableError",
@@ -30,3 +31,7 @@ class MissingColumnError(FastaptamerError, ValueError):
 
 class InvalidTableError(FastaptamerError, ValueError):
     """A table has the right columns but values that break its rules."""
+
+
+class CutadaptError(FastaptamerError, RuntimeError):
+    """cutadapt stopped with an error."""
