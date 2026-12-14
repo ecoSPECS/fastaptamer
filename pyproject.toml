@@ -18,7 +18,7 @@ dev = ["pytest>=8", "pyarrow>=17", "ruff", "pre-commit", "ty"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-fastaptamer = ["data/*"]
+fastaptamer = ["datasets/data/*"]
 
 [tool.ruff]
 line-length = 88

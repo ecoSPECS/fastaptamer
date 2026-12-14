@@ -54,7 +54,7 @@ def count(path: str | os.PathLike, *, reverse_complement: bool = False) -> pd.Da
     Examples
     --------
     >>> import fastaptamer as fa
-    >>> counts = fa.count(fa.example_file("tiny.fastq"))
+    >>> counts = fa.count(fa.datasets.sample_fastq())
     >>> counts[["sequence", "reads", "rank"]]
       sequence  reads  rank
     0   ACGTAC      3     1
