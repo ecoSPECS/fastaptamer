@@ -8,22 +8,9 @@ from collections import Counter
 
 import pandas as pd
 
-from fastaptamer._columns import LENGTH, RANK, READS, RPM, SEQUENCE
 from fastaptamer.formats._reads import read_sequences
 
 __all__ = ["count"]
-
-# IUPAC nucleotide codes and their complements. U pairs with A; A pairs with T,
-# so a complemented RNA read comes out as DNA.
-_COMPLEMENT = str.maketrans(
-    "ACGTURYSWKMBDHVNacgturyswkmbdhvn",
-    "TGCAAYRSWMKVHDBNtgcaayrswmkvhdbn",
-)
-
-
-def _reverse_complement(sequence: str) -> str:
-    """Return the reverse complement of ``sequence``, keeping its case."""
-    return sequence.translate(_COMPLEMENT)[::-1]
 
 
 def count(path: str | os.PathLike, *, reverse_complement: bool = False) -> pd.DataFrame:
@@ -63,7 +50,13 @@ def count(path: str | os.PathLike, *, reverse_complement: bool = False) -> pd.Da
     """
     sequences = read_sequences(path)
     if reverse_complement:
-        sequences = map(_reverse_complement, sequences)
+        # IUPAC nucleotide codes and their complements. U pairs with A; A pairs
+        # with T, so a complemented RNA read comes out as DNA.
+        complement = str.maketrans(
+            "ACGTURYSWKMBDHVNacgturyswkmbdhvn",
+            "TGCAAYRSWMKVHDBNtgcaayrswmkvhdbn",
+        )
+        sequences = (seq.translate(complement)[::-1] for seq in sequences)
     tally = Counter(sequences)
     ordered = sorted(tally.items(), key=lambda item: (-item[1], item[0]))
 
@@ -73,10 +66,10 @@ def count(path: str | os.PathLike, *, reverse_complement: bool = False) -> pd.Da
     rpm = reads / total_reads * 1_000_000 if total_reads else reads.astype("float64")
     return pd.DataFrame(
         {
-            SEQUENCE: sequence,
-            READS: reads,
-            RANK: reads.rank(method="min", ascending=False).astype("int64"),
-            RPM: rpm,
-            LENGTH: sequence.str.len().astype("int64"),
+            "sequence": sequence,
+            "reads": reads,
+            "rank": reads.rank(method="min", ascending=False).astype("int64"),
+            "rpm": rpm,
+            "length": sequence.str.len().astype("int64"),
         }
     )

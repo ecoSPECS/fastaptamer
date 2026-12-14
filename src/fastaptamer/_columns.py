@@ -1,37 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 ecospecs authors.
 # Derived from FASTAptamer and FASTAptameR 2.0; see NOTICE.
-"""Column names of fastaptamer tables, and a check that a table has them."""
+"""A check that a table has the columns a function needs."""
 
 import pandas as pd
 
 from fastaptamer.errors import MissingColumnError
 
-__all__ = [
-    "CLUSTER",
-    "CLUSTER_COLUMNS",
-    "COUNT_COLUMNS",
-    "LENGTH",
-    "RANK",
-    "RANK_IN_CLUSTER",
-    "READS",
-    "RPM",
-    "SEED_DISTANCE",
-    "SEQUENCE",
-    "require_columns",
-]
-
-SEQUENCE = "sequence"
-READS = "reads"
-RANK = "rank"
-RPM = "rpm"
-LENGTH = "length"
-CLUSTER = "cluster"
-RANK_IN_CLUSTER = "rank_in_cluster"
-SEED_DISTANCE = "seed_distance"
-
-COUNT_COLUMNS = [SEQUENCE, READS, RANK, RPM, LENGTH]
-CLUSTER_COLUMNS = [CLUSTER, RANK_IN_CLUSTER, SEED_DISTANCE]
+__all__ = ["require_columns"]
 
 
 def _quoted(names: list[str]) -> str:

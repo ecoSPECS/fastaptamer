@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from fastaptamer._columns import COUNT_COLUMNS, require_columns
+from fastaptamer._columns import require_columns
 from fastaptamer.errors import UnsupportedFormatError
 from fastaptamer.formats._fasta import read_fasta, write_fasta
 
@@ -131,7 +131,9 @@ def read_counts(path: str | os.PathLike) -> pd.DataFrame:
     2   TTGTAC      1     2
     """
     table = read_table(path)
-    require_columns(table, COUNT_COLUMNS, caller="read_counts")
+    require_columns(
+        table, ["sequence", "reads", "rank", "rpm", "length"], caller="read_counts"
+    )
     return table
 
 

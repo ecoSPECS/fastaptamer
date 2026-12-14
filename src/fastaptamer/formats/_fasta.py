@@ -13,16 +13,7 @@ import re
 
 import pandas as pd
 
-from fastaptamer._columns import (
-    CLUSTER,
-    CLUSTER_COLUMNS,
-    LENGTH,
-    RANK,
-    READS,
-    RPM,
-    SEQUENCE,
-    require_columns,
-)
+from fastaptamer._columns import require_columns
 from fastaptamer.errors import FileFormatError
 
 __all__ = ["read_fasta", "write_fasta"]
@@ -91,16 +82,18 @@ def read_fasta(path: str | os.PathLike) -> pd.DataFrame:
             sequences.append("")
 
     clustered = bool(headers) and len(headers[0]) == 6
-    cluster_columns = CLUSTER_COLUMNS if clustered else []
-    parsed = pd.DataFrame(headers, columns=[RANK, READS, RPM, *cluster_columns])
+    cluster_columns = (
+        ["cluster", "rank_in_cluster", "seed_distance"] if clustered else []
+    )
+    parsed = pd.DataFrame(headers, columns=["rank", "reads", "rpm", *cluster_columns])
     sequence = pd.Series(sequences, dtype="str")
     table = pd.DataFrame(
         {
-            SEQUENCE: sequence,
-            READS: parsed[READS].astype("int64"),
-            RANK: parsed[RANK].astype("int64"),
-            RPM: parsed[RPM].astype("float64"),
-            LENGTH: sequence.str.len().astype("int64"),
+            "sequence": sequence,
+            "reads": parsed["reads"].astype("int64"),
+            "rank": parsed["rank"].astype("int64"),
+            "rpm": parsed["rpm"].astype("float64"),
+            "length": sequence.str.len().astype("int64"),
         }
     )
     for name in cluster_columns:
@@ -146,9 +139,9 @@ def write_fasta(table: pd.DataFrame, path: str | os.PathLike) -> None:
     >2-1-200000.00
     TTGTAC
     """
-    required = [SEQUENCE, READS, RANK, RPM]
-    if CLUSTER in table.columns:
-        required += CLUSTER_COLUMNS
+    required = ["sequence", "reads", "rank", "rpm"]
+    if "cluster" in table.columns:
+        required += ["cluster", "rank_in_cluster", "seed_distance"]
     require_columns(table, required, caller="write_fasta")
 
     columns = [table[name].tolist() for name in required]

@@ -8,8 +8,6 @@ from pathlib import Path
 
 __all__ = ["sample_fastq"]
 
-_ROUNDS = (1, 2)
-
 
 def sample_fastq(round_number: int = 1) -> Path:
     """Return the path of the bundled example FASTQ file for a selection round.
@@ -40,8 +38,9 @@ def sample_fastq(round_number: int = 1) -> Path:
     >>> fa.datasets.sample_fastq().name
     'round1.fastq'
     """
-    if round_number not in _ROUNDS:
-        available = ", ".join(str(n) for n in _ROUNDS)
+    rounds = (1, 2)
+    if round_number not in rounds:
+        available = ", ".join(str(n) for n in rounds)
         raise ValueError(
             f"No sample FASTQ file for round {round_number!r}. "
             f"Available rounds: {available}."

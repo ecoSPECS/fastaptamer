@@ -39,7 +39,10 @@ ty check
 ## Tables and code
 
 - Analyses return pandas DataFrames with the default index.
-- Column names come only from `_columns.py`; no other `src/` file spells one.
+- Column names are plain lowercase strings (`"sequence"`, `"reads"`, ...);
+  a function that needs columns checks them first with `require_columns`.
+- No module-level private constants or single-use helpers: keep one-off data
+  inside the function that uses it.
 - numpydoc docstrings with a runnable doctest on every public function.
 - Every file under `src/` starts with the three-line license header used in
   `src/fastaptamer/__init__.py`.
