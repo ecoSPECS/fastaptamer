@@ -4,18 +4,17 @@ from pandas.testing import assert_frame_equal
 
 import fastaptamer as fa
 
-TABLE = pd.DataFrame(
-    {"sequence": ["AAGGGTT", "AAGAGTT", "CCCCCCC"], "reads": [5, 3, 1]}
-)
+
+@pytest.fixture
+def counts():
+    return pd.DataFrame(
+        {"sequence": ["AAGGGTT", "AAGAGTT", "CCCCCCC"], "reads": [5, 3, 1]}
+    )
 
 
-def sequences(result):
-    return result["sequence"].tolist()
-
-
-def test_motif_search_keeps_matching_rows_with_all_their_columns():
+def test_motif_search_keeps_matching_rows_with_all_their_columns(counts):
     expected = pd.DataFrame({"sequence": ["AAGAGTT"], "reads": [3]})
-    assert_frame_equal(fa.motif_search(TABLE, "GAG"), expected)
+    assert_frame_equal(fa.motif_search(counts, "GAG"), expected)
 
 
 @pytest.mark.parametrize(
@@ -27,19 +26,22 @@ def test_motif_search_keeps_matching_rows_with_all_their_columns():
         ("AAGB", ["AAGGGTT"]),
     ],
 )
-def test_motif_search_expands_degenerate_nucleotide_codes(pattern, found):
-    assert sequences(fa.motif_search(TABLE, pattern)) == found
+def test_motif_search_expands_degenerate_nucleotide_codes(counts, pattern, found):
+    result = fa.motif_search(counts, pattern)
+    assert result["sequence"].tolist() == found
 
 
 @pytest.mark.parametrize("match, found", [("all", []), ("any", ["AAGGGTT", "CCCCCCC"])])
-def test_motif_search_requires_all_patterns_or_any_pattern(match, found):
-    assert sequences(fa.motif_search(TABLE, ["GGG", "CCC"], match=match)) == found
+def test_motif_search_requires_all_patterns_or_any_pattern(counts, match, found):
+    result = fa.motif_search(counts, ["GGG", "CCC"], match=match)
+    assert result["sequence"].tolist() == found
 
 
-def test_motif_search_treats_rna_dna_and_letter_case_as_the_same():
+@pytest.mark.parametrize("pattern", ["GGGTT", "gggUU"])
+def test_motif_search_treats_rna_dna_and_letter_case_as_the_same(pattern):
     table = pd.DataFrame({"sequence": ["aaggguu", "AAGGGTT"]})
-    assert sequences(fa.motif_search(table, "GGGTT")) == ["aaggguu", "AAGGGTT"]
-    assert sequences(fa.motif_search(table, "gggUU")) == ["aaggguu", "AAGGGTT"]
+    result = fa.motif_search(table, pattern)
+    assert result["sequence"].tolist() == ["aaggguu", "AAGGGTT"]
 
 
 @pytest.mark.parametrize("degenerate, found", [(True, ["AAGTA"]), (False, ["RGD"])])
@@ -47,12 +49,14 @@ def test_motif_search_without_degenerate_codes_reads_letters_literally(
     degenerate, found
 ):
     table = pd.DataFrame({"sequence": ["AAGTA", "RGD"]})
-    assert sequences(fa.motif_search(table, "RGD", degenerate=degenerate)) == found
+    result = fa.motif_search(table, "RGD", degenerate=degenerate)
+    assert result["sequence"].tolist() == found
 
 
 def test_motif_search_matches_other_characters_literally():
     table = pd.DataFrame({"sequence": ["AC*", "ACG"]})
-    assert sequences(fa.motif_search(table, "C*", degenerate=False)) == ["AC*"]
+    result = fa.motif_search(table, "C*", degenerate=False)
+    assert result["sequence"].tolist() == ["AC*"]
 
 
 @pytest.mark.parametrize(
@@ -68,18 +72,20 @@ def test_motif_search_highlight_wraps_matches_and_merges_overlaps(
     sequence, patterns, highlighted
 ):
     table = pd.DataFrame({"sequence": [sequence]})
-    assert sequences(fa.motif_search(table, patterns, highlight=True)) == [highlighted]
+    result = fa.motif_search(table, patterns, highlight=True)
+    assert result["sequence"].tolist() == [highlighted]
 
 
 def test_motif_search_highlight_keeps_the_letter_case_of_the_sequence():
     table = pd.DataFrame({"sequence": ["aagggtt"]})
-    assert sequences(fa.motif_search(table, "GGG", highlight=True)) == ["aa(ggg)tt"]
+    result = fa.motif_search(table, "GGG", highlight=True)
+    assert result["sequence"].tolist() == ["aa(ggg)tt"]
 
 
-def test_motif_search_highlight_leaves_the_input_table_unchanged():
-    table = pd.DataFrame({"sequence": ["AAGGGTT"], "reads": [5]})
-    fa.motif_search(table, "GGG", highlight=True)
-    assert_frame_equal(table, pd.DataFrame({"sequence": ["AAGGGTT"], "reads": [5]}))
+def test_motif_search_highlight_leaves_the_input_table_unchanged(counts):
+    before = counts.copy()
+    fa.motif_search(counts, "GGG", highlight=True)
+    assert_frame_equal(counts, before)
 
 
 def test_motif_search_on_a_table_without_rows_returns_a_table_without_rows():
@@ -97,9 +103,11 @@ def test_motif_search_on_a_table_without_rows_returns_a_table_without_rows():
         ("GGG", {"match": "some"}),
     ],
 )
-def test_motif_search_rejects_empty_patterns_and_unknown_options(patterns, kwargs):
+def test_motif_search_rejects_empty_patterns_and_unknown_options(
+    counts, patterns, kwargs
+):
     with pytest.raises(ValueError):
-        fa.motif_search(TABLE, patterns, **kwargs)
+        fa.motif_search(counts, patterns, **kwargs)
 
 
 def test_motif_search_rejects_a_table_without_a_sequence_column():
