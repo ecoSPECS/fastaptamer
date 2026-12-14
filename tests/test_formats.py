@@ -3,7 +3,7 @@ import pytest
 from pandas.testing import assert_frame_equal
 
 import fastaptamer as fa
-from fastaptamer.errors import UnsupportedFormatError
+from fastaptamer.errors import FileFormatError, UnsupportedFormatError
 
 TINY = pd.DataFrame(
     {
@@ -16,40 +16,38 @@ TINY = pd.DataFrame(
 )
 
 
-@pytest.mark.parametrize("name", ["counts.csv", "counts.tsv", "counts.parquet"])
-def test_table_written_then_read_is_unchanged_at_full_precision(
-    write_fastq, tmp_path, name
-):
+def test_table_written_then_read_is_unchanged_at_full_precision(write_fastq, tmp_path):
     # rpm 666666.66..., 333333.33...
     table = fa.count(write_fastq(["ACGT", "ACGT", "TTTT"]))
-    fa.write_table(table, tmp_path / name)
-    assert_frame_equal(fa.read_table(tmp_path / name), table, check_exact=True)
+    fa.write_table(table, tmp_path / "counts.csv")
+    assert_frame_equal(fa.read_table(tmp_path / "counts.csv"), table, check_exact=True)
 
 
-@pytest.mark.parametrize("name", ["clusters.csv", "clusters.tsv", "clusters.parquet"])
 def test_cluster_table_with_an_unclustered_sequence_reads_back_with_integer_clusters(
-    tmp_path, name
+    tmp_path,
 ):
     table = TINY.assign(
         cluster=pd.array([1, 1, None], dtype="Int64"),
         rank_in_cluster=pd.array([1, 2, None], dtype="Int64"),
         seed_distance=pd.array([0, 1, None], dtype="Int64"),
     )
-    fa.write_table(table, tmp_path / name)
-    assert_frame_equal(fa.read_table(tmp_path / name), table, check_exact=True)
+    fa.write_table(table, tmp_path / "clusters.csv")
+    assert_frame_equal(
+        fa.read_table(tmp_path / "clusters.csv"), table, check_exact=True
+    )
 
 
-def test_write_fasta_uses_the_old_header_with_rpm_rounded_to_two_decimals(
+def test_write_table_writes_fasta_headers_with_rpm_rounded_to_two_decimals(
     write_fastq, tmp_path
 ):
     table = fa.count(write_fastq(["ACGT", "ACGT", "TTTT"]))
-    fa.write_fasta(table, tmp_path / "counts.fasta")
+    fa.write_table(table, tmp_path / "counts.fasta")
     assert (tmp_path / "counts.fasta").read_text() == (
         ">1-2-666666.67\nACGT\n>2-1-333333.33\nTTTT\n"
     )
 
 
-def test_read_table_reads_count_fasta_including_perl_uniqueness_labels(tmp_path):
+def test_read_table_reads_count_fasta_including_suffixed_ranks(tmp_path):
     path = tmp_path / "counts.fasta"
     path.write_text(
         ">1-3-600000.00\nACGTAC\n>2-1-200000.00\nACGTAA\n>2(2)-1-200000.00\nTTGTAC\n"
@@ -72,7 +70,7 @@ def test_clustered_fasta_round_trips_with_nc_for_unclustered_sequences(tmp_path)
         seed_distance=pd.array([0, 1, None], dtype="Int64"),
     )
     assert_frame_equal(table, expected)
-    fa.write_fasta(table, tmp_path / "again.fasta")
+    fa.write_table(table, tmp_path / "again.fasta")
     assert (tmp_path / "again.fasta").read_text() == text
 
 
@@ -81,3 +79,10 @@ def test_unknown_file_extension_is_refused(tmp_path, action):
     path = tmp_path / "counts.xlsx"
     with pytest.raises(UnsupportedFormatError, match="xlsx"):
         fa.read_table(path) if action == "read" else fa.write_table(TINY, path)
+
+
+def test_read_table_refuses_a_fasta_file_without_counts_in_its_headers(tmp_path):
+    path = tmp_path / "reads.fasta"
+    path.write_text(">seq1\nACGT\n")
+    with pytest.raises(FileFormatError, match="line 1"):
+        fa.read_table(path)

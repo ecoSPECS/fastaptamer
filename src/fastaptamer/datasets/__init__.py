@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 ecospecs authors.
 # Derived from FASTAptamer and FASTAptameR 2.0; see NOTICE.
-"""Small example data sets shipped with the package."""
+"""Sample datasets."""
 
 from importlib.resources import files
 from pathlib import Path
@@ -10,11 +10,10 @@ __all__ = ["sample_fastq"]
 
 
 def sample_fastq(round_number: int = 1) -> Path:
-    """Return the path of the bundled example FASTQ file for a selection round.
+    """Return the path of a bundled FASTQ file of five reads.
 
-    Each file holds five reads. Round 1 has ``ACGTAC`` three times, then
-    ``ACGTAA`` and ``TTGTAC``. Round 2 has ``ACGTAC``, ``ACGTAA`` three times,
-    and ``GGGTAC``.
+    - Round 1: ``ACGTAC`` three times, ``ACGTAA`` and ``TTGTAC``.
+    - Round 2: ``ACGTAC``, ``ACGTAA`` three times and ``GGGTAC``.
 
     Parameters
     ----------

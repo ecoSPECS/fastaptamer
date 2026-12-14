@@ -16,9 +16,16 @@ __all__ = ["count"]
 def count(path: str | os.PathLike, *, reverse_complement: bool = False) -> pd.DataFrame:
     """Count the unique sequences in a FASTQ or FASTA file.
 
-    Each unique sequence gets its number of reads, its rank by reads, and its
-    reads per million (RPM). Sequences with the same number of reads share a
-    rank.
+    The result has one row per unique sequence, most-read first, with the
+    columns:
+
+    - ``sequence``: the sequence.
+    - ``reads``: how many times it occurs in the file.
+    - ``rank``: its position by reads, 1 for the most-read. Sequences with the
+      same number of reads share a rank (1, 2, 2, 4).
+    - ``rpm``: reads per million, ``reads / total reads * 1,000,000``, which
+      lets rounds sequenced to different depths be compared.
+    - ``length``: the number of letters in the sequence.
 
     Parameters
     ----------
@@ -30,8 +37,7 @@ def count(path: str | os.PathLike, *, reverse_complement: bool = False) -> pd.Da
     Returns
     -------
     pandas.DataFrame
-        One row per unique sequence, sorted by ``reads`` descending, with the
-        columns ``sequence``, ``reads``, ``rank``, ``rpm`` and ``length``.
+        The count table.
 
     Raises
     ------
@@ -60,16 +66,10 @@ def count(path: str | os.PathLike, *, reverse_complement: bool = False) -> pd.Da
     tally = Counter(sequences)
     ordered = sorted(tally.items(), key=lambda item: (-item[1], item[0]))
 
-    sequence = pd.Series([seq for seq, _ in ordered], dtype="str")
-    reads = pd.Series([n for _, n in ordered], dtype="int64")
-    total_reads = reads.sum()
-    rpm = reads / total_reads * 1_000_000 if total_reads else reads.astype("float64")
-    return pd.DataFrame(
-        {
-            "sequence": sequence,
-            "reads": reads,
-            "rank": reads.rank(method="min", ascending=False).astype("int64"),
-            "rpm": rpm,
-            "length": sequence.str.len().astype("int64"),
-        }
+    table = pd.DataFrame(ordered, columns=["sequence", "reads"]).astype(
+        {"sequence": "str", "reads": "int64"}
     )
+    table["rank"] = table["reads"].rank(method="min", ascending=False).astype("int64")
+    table["rpm"] = table["reads"] / table["reads"].sum() * 1_000_000
+    table["length"] = table["sequence"].str.len()
+    return table

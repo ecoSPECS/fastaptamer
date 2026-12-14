@@ -5,7 +5,7 @@
 
 from fastaptamer import datasets, errors
 from fastaptamer.analyses import count
-from fastaptamer.formats import read_table, write_fasta, write_table
+from fastaptamer.formats import read_table, write_table
 
 __all__ = [
     "__version__",
@@ -13,7 +13,6 @@ __all__ = [
     "datasets",
     "errors",
     "read_table",
-    "write_fasta",
     "write_table",
 ]
 

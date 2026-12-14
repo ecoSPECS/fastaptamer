@@ -46,6 +46,8 @@ ty check
 - numpydoc docstrings with an example on every public function; examples run as
   doctests, except lines that read or write a user's file, which use a plain
   file name and `# doctest: +SKIP`.
+- Docstrings are short; several returned things or accepted forms go in
+  bullets; Returns does not repeat the description.
 - Every file under `src/` starts with the three-line license header used in
   `src/fastaptamer/__init__.py`.
 
