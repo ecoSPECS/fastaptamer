@@ -172,11 +172,11 @@ def cluster(
     >>> path = fa.datasets.sample_fastq()
     >>> counts = fa.count(path)
     >>> clusters = fa.cluster(counts, max_distance=1, min_reads=1)
-    >>> clusters[["sequence", "reads", "cluster", "rank_in_cluster", "seed_distance"]]
-      sequence  reads  cluster  rank_in_cluster  seed_distance
-    0   ACGTAC      3        1                1              0
-    1   ACGTAA      1        1                2              1
-    2   TTGTAC      1        2                1              0
+    >>> clusters[["sequence", "cluster", "seed_distance"]]
+      sequence  cluster  seed_distance
+    0   ACGTAC        1              0
+    1   ACGTAA        1              1
+    2   TTGTAC        2              0
     """
     require_columns(table, ["sequence", "reads"], caller="cluster")
     require_sequences(table, caller="cluster")
