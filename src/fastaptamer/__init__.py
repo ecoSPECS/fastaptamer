@@ -4,7 +4,7 @@
 """Sequence analysis for combinatorial selections (SELEX)."""
 
 from fastaptamer import datasets, errors
-from fastaptamer.analyses import cluster, count, motif_search
+from fastaptamer.analyses import cluster, count, enrich, motif_search
 from fastaptamer.formats import read_table, write_table
 
 __all__ = [
@@ -12,6 +12,7 @@ __all__ = [
     "cluster",
     "count",
     "datasets",
+    "enrich",
     "errors",
     "motif_search",
     "read_table",
