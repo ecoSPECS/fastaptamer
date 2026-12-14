@@ -15,7 +15,7 @@ def counts():
     )
 
 
-def test_cluster_groups_sequences_by_distance_to_the_most_read_seed(counts):
+def test_cluster_groups_sequences_around_seeds(counts):
     # AATT is 1 edit from AAAT but 2 from the seed AAAA, so it is not in cluster 1.
     expected = pd.DataFrame(
         {
@@ -29,12 +29,12 @@ def test_cluster_groups_sequences_by_distance_to_the_most_read_seed(counts):
     assert_frame_equal(fa.cluster(counts, max_distance=1, min_reads=1), expected)
 
 
-def test_cluster_on_a_clustered_table_replaces_the_cluster_columns(counts):
+def test_cluster_replaces_old_cluster_columns(counts):
     first = fa.cluster(counts, max_distance=1, min_reads=1)
     assert_frame_equal(fa.cluster(first, max_distance=1, min_reads=1), first)
 
 
-def test_cluster_result_does_not_depend_on_input_row_order(counts):
+def test_cluster_ignores_input_row_order(counts):
     shuffled = counts.iloc[[3, 5, 0, 4, 2, 1]].reset_index(drop=True)
     assert_frame_equal(
         fa.cluster(shuffled, max_distance=1, min_reads=1),
@@ -42,7 +42,7 @@ def test_cluster_result_does_not_depend_on_input_row_order(counts):
     )
 
 
-def test_cluster_leaves_sequences_unassigned_once_max_clusters_is_reached(counts):
+def test_cluster_stops_at_max_clusters(counts):
     result = fa.cluster(counts, max_distance=1, min_reads=1, max_clusters=1)
     expected = pd.DataFrame(
         {
@@ -57,7 +57,7 @@ def test_cluster_leaves_sequences_unassigned_once_max_clusters_is_reached(counts
     )
 
 
-def test_cluster_drops_sequences_with_fewer_than_min_reads(counts):
+def test_cluster_drops_rows_below_min_reads(counts):
     result = fa.cluster(counts, max_distance=1, min_reads=20)
     assert result["sequence"].tolist() == ["AAAA", "AAAT", "CCCC", "AATT"]
 
@@ -65,7 +65,7 @@ def test_cluster_drops_sequences_with_fewer_than_min_reads(counts):
 @pytest.mark.parametrize(
     "metric, clusters", [("levenshtein", [1, 1, 1]), ("hamming", [1, 1, 2])]
 )
-def test_cluster_hamming_never_joins_sequences_of_different_length(metric, clusters):
+def test_cluster_hamming_needs_equal_lengths(metric, clusters):
     table = pd.DataFrame({"sequence": ["AAAA", "AAAT", "AAA"], "reads": [10, 5, 3]})
     result = fa.cluster(table, max_distance=1, min_reads=1, metric=metric)
     assert result["cluster"].tolist() == clusters
@@ -82,7 +82,7 @@ def test_cluster_reports_progress_after_each_cluster(counts):
     assert calls == [(2, 6), (4, 6), (5, 6), (6, 6)]
 
 
-def test_cluster_with_no_sequence_above_min_reads_gives_an_empty_table(counts):
+def test_cluster_with_nothing_to_cluster_is_empty(counts):
     result = fa.cluster(counts, min_reads=1000)
     added = ["cluster", "rank_in_cluster", "seed_distance"]
     assert len(result) == 0
@@ -99,19 +99,19 @@ def test_cluster_with_no_sequence_above_min_reads_gives_an_empty_table(counts):
         {"max_clusters": 0},
     ],
 )
-def test_cluster_rejects_unknown_metrics_and_impossible_settings(counts, kwargs):
+def test_cluster_rejects_bad_settings(counts, kwargs):
     with pytest.raises(ValueError):
         fa.cluster(counts, **kwargs)
 
 
 @pytest.mark.parametrize("column", ["sequence", "reads"])
-def test_cluster_rejects_a_table_without_a_needed_column(counts, column):
+def test_cluster_rejects_a_missing_column(counts, column):
     with pytest.raises(fa.errors.MissingColumnError, match=column):
         fa.cluster(counts.drop(columns=column))
 
 
 @pytest.mark.parametrize("value", [None, 5])
-def test_cluster_rejects_a_sequence_that_is_missing_or_not_text(value):
+def test_cluster_rejects_non_text_sequences(value):
     table = pd.DataFrame({"sequence": ["AAAA", value], "reads": [100, 50]})
     with pytest.raises(fa.errors.InvalidTableError, match="sequence"):
         fa.cluster(table)

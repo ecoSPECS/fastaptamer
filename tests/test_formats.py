@@ -19,16 +19,14 @@ def counts():
     )
 
 
-def test_table_written_then_read_is_unchanged_at_full_precision(write_fastq, tmp_path):
+def test_table_round_trips_at_full_precision(write_fastq, tmp_path):
     # rpm 666666.66..., 333333.33...
     table = fa.count(write_fastq(["ACGT", "ACGT", "TTTT"]))
     fa.write_table(table, tmp_path / "counts.csv")
     assert_frame_equal(fa.read_table(tmp_path / "counts.csv"), table, check_exact=True)
 
 
-def test_cluster_table_with_an_unclustered_sequence_reads_back_with_integer_clusters(
-    counts, tmp_path
-):
+def test_cluster_columns_read_back_as_integers(counts, tmp_path):
     table = counts.assign(
         cluster=pd.array([1, 1, None], dtype="Int64"),
         rank_in_cluster=pd.array([1, 2, None], dtype="Int64"),
@@ -40,9 +38,7 @@ def test_cluster_table_with_an_unclustered_sequence_reads_back_with_integer_clus
     )
 
 
-def test_write_table_writes_fasta_headers_with_rpm_rounded_to_two_decimals(
-    write_fastq, tmp_path
-):
+def test_write_table_rounds_rpm_in_fasta_headers(write_fastq, tmp_path):
     table = fa.count(write_fastq(["ACGT", "ACGT", "TTTT"]))
     fa.write_table(table, tmp_path / "counts.fasta")
     assert (tmp_path / "counts.fasta").read_text() == (
@@ -50,7 +46,7 @@ def test_write_table_writes_fasta_headers_with_rpm_rounded_to_two_decimals(
     )
 
 
-def test_read_table_reads_count_fasta_including_suffixed_ranks(counts, tmp_path):
+def test_read_table_reads_suffixed_fasta_ranks(counts, tmp_path):
     path = tmp_path / "counts.fasta"
     path.write_text(
         ">1-3-600000.00\nACGTAC\n>2-1-200000.00\nACGTAA\n>2(2)-1-200000.00\nTTGTAC\n"
@@ -58,9 +54,7 @@ def test_read_table_reads_count_fasta_including_suffixed_ranks(counts, tmp_path)
     assert_frame_equal(fa.read_table(path), counts)
 
 
-def test_clustered_fasta_round_trips_with_nc_for_unclustered_sequences(
-    counts, tmp_path
-):
+def test_clustered_fasta_round_trips_with_nc(counts, tmp_path):
     text = (
         ">1-3-600000.00-1-1-0\nACGTAC\n"
         ">2-1-200000.00-1-2-1\nACGTAA\n"
@@ -86,7 +80,7 @@ def test_unknown_file_extension_is_refused(counts, tmp_path, action):
         fa.read_table(path) if action == "read" else fa.write_table(counts, path)
 
 
-def test_read_table_refuses_a_fasta_file_without_counts_in_its_headers(tmp_path):
+def test_read_table_refuses_fasta_without_counts(tmp_path):
     path = tmp_path / "reads.fasta"
     path.write_text(">seq1\nACGT\n")
     with pytest.raises(FileFormatError, match="line 1"):

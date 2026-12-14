@@ -8,7 +8,7 @@ import fastaptamer as fa
 from fastaptamer.errors import FileFormatError
 
 
-def test_count_gives_reads_rank_rpm_and_length_per_unique_sequence(write_fastq):
+def test_count_gives_one_row_per_unique_sequence(write_fastq):
     path = write_fastq(["ACGTAC", "TTGT", "ACGTAC", "ACGTAC"])
     expected = pd.DataFrame(
         {
@@ -22,7 +22,7 @@ def test_count_gives_reads_rank_rpm_and_length_per_unique_sequence(write_fastq):
     assert_frame_equal(fa.count(path), expected)
 
 
-def test_count_tied_sequences_share_a_rank_and_are_ordered_alphabetically(write_fastq):
+def test_count_ties_share_a_rank_sorted_by_sequence(write_fastq):
     path = write_fastq(["TTTT", "CCCC", "AAAA", "AAAA", "CCCC", "GGGG", "AAAA", "TTTT"])
     result = fa.count(path)
     assert result["sequence"].tolist() == ["AAAA", "CCCC", "TTTT", "GGGG"]
@@ -41,7 +41,7 @@ def test_count_tied_sequences_share_a_rank_and_are_ordered_alphabetically(write_
         ),
     ],
 )
-def test_count_reads_fasta_wrapped_fasta_and_windows_line_endings(tmp_path, name, text):
+def test_count_reads_fasta_and_crlf_files(tmp_path, name, text):
     path = tmp_path / name
     path.write_bytes(text.encode())
     result = fa.count(path)
@@ -56,13 +56,13 @@ def test_count_reads_gzipped_files(tmp_path):
     assert fa.count(path)["reads"].tolist() == [2]
 
 
-def test_count_reverse_complement_counts_the_opposite_strand(write_fastq):
+def test_count_reverse_complement_flips_each_read(write_fastq):
     path = write_fastq(["AACG", "AACG", "ACUN"])
     result = fa.count(path, reverse_complement=True)
     assert result["sequence"].tolist() == ["CGTT", "NAGT"]
 
 
-def test_count_empty_file_gives_an_empty_table_with_all_columns(tmp_path):
+def test_count_of_an_empty_file_keeps_all_columns(tmp_path):
     path = tmp_path / "empty.fastq"
     path.write_text("")
     result = fa.count(path)
@@ -75,7 +75,7 @@ def test_count_empty_file_gives_an_empty_table_with_all_columns(tmp_path):
     ["@a\nACGT\n+\nIIII\n@b\nACGT\n", "this is not a sequence file\n"],
     ids=["truncated_fastq", "not_a_sequence_file"],
 )
-def test_count_rejects_files_that_are_not_complete_fastq_or_fasta(tmp_path, text):
+def test_count_rejects_malformed_files(tmp_path, text):
     path = tmp_path / "bad.fastq"
     path.write_text(text)
     with pytest.raises(FileFormatError, match="bad.fastq"):
