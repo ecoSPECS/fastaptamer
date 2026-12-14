@@ -3,8 +3,9 @@
 fastaptamer is a Python package and command-line tool for analysing sequencing
 data from combinatorial selections (SELEX): count, cluster, enrich and search.
 It reimplements FASTAptamer and FASTAptameR 2.0 (see `NOTICE`).
-The Perl scripts at the repo root (`fastaptamer_*`) and `t/` are the legacy
-reference. Do not edit them.
+Everything under `legacy/` is the old reference: the Perl FASTAptamer scripts,
+their tests (`cd legacy && prove t/*.t`), and a local clone of FASTAptameR 2.0.
+Do not edit anything there.
 
 ## Setup
 
@@ -53,7 +54,7 @@ ty check
 ## Git
 
 - Work on a branch. Stage files by path; never `git add -A` or `git add .`.
-- Never commit `docs/superpowers/` or `FASTAptameR-2.0/`.
+- Never commit `docs/superpowers/` or `legacy/FASTAptameR-2.0/`.
 - No AI attribution lines (`Co-Authored-By`, "Generated with") in commits.
 
 Deliberate differences from the old tools: `docs/differences-from-fastaptamer.md`.
