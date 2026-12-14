@@ -61,6 +61,7 @@ def test_motif_search_matches_other_characters_literally():
         ("AGGAGGA", ["GG"], "A(GG)A(GG)A"),
         ("AAGGGTT", ["AGG", "GGT"], "A(AGGGT)T"),
         ("AGGGA", ["GG"], "A(GGG)A"),
+        ("AAGG", ["GG"], "AA(GG)"),
     ],
 )
 def test_motif_search_highlight_wraps_matches_and_merges_overlaps(
@@ -68,6 +69,24 @@ def test_motif_search_highlight_wraps_matches_and_merges_overlaps(
 ):
     table = pd.DataFrame({"sequence": [sequence]})
     assert sequences(fa.motif_search(table, patterns, highlight=True)) == [highlighted]
+
+
+def test_motif_search_highlight_keeps_the_letter_case_of_the_sequence():
+    table = pd.DataFrame({"sequence": ["aagggtt"]})
+    assert sequences(fa.motif_search(table, "GGG", highlight=True)) == ["aa(ggg)tt"]
+
+
+def test_motif_search_highlight_leaves_the_input_table_unchanged():
+    table = pd.DataFrame({"sequence": ["AAGGGTT"], "reads": [5]})
+    fa.motif_search(table, "GGG", highlight=True)
+    assert_frame_equal(table, pd.DataFrame({"sequence": ["AAGGGTT"], "reads": [5]}))
+
+
+def test_motif_search_on_a_table_without_rows_returns_a_table_without_rows():
+    table = pd.DataFrame(
+        {"sequence": pd.Series([], dtype="str"), "reads": pd.Series([], dtype="int64")}
+    )
+    assert_frame_equal(fa.motif_search(table, "GGG"), table)
 
 
 @pytest.mark.parametrize(
@@ -81,6 +100,12 @@ def test_motif_search_highlight_wraps_matches_and_merges_overlaps(
 def test_motif_search_rejects_empty_patterns_and_unknown_options(patterns, kwargs):
     with pytest.raises(ValueError):
         fa.motif_search(TABLE, patterns, **kwargs)
+
+
+def test_motif_search_rejects_a_table_without_a_sequence_column():
+    table = pd.DataFrame({"reads": [1]})
+    with pytest.raises(fa.errors.MissingColumnError, match="sequence"):
+        fa.motif_search(table, "GGG")
 
 
 @pytest.mark.parametrize("value", [None, 5])
