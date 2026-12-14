@@ -5,9 +5,9 @@
 
 import pandas as pd
 
-from fastaptamer.errors import MissingColumnError
+from fastaptamer.errors import InvalidTableError, MissingColumnError
 
-__all__ = ["require_columns"]
+__all__ = ["require_columns", "require_sequences"]
 
 
 def require_columns(table: pd.DataFrame, required: list[str], *, caller: str) -> None:
@@ -35,4 +35,36 @@ def require_columns(table: pd.DataFrame, required: list[str], *, caller: str) ->
         raise MissingColumnError(
             f"{caller}() needs the columns {required}; missing: {missing}. "
             f"The table has the columns {table.columns.tolist()}."
+        )
+
+
+def require_sequences(table: pd.DataFrame, *, caller: str) -> None:
+    """Raise if a value of the ``sequence`` column is missing or not a str.
+
+    Parameters
+    ----------
+    table : pandas.DataFrame
+        Table with a ``sequence`` column.
+    caller : str
+        Name of the public function doing the check, for example
+        ``"cluster"``. It is named in the error message.
+
+    Raises
+    ------
+    fastaptamer.errors.InvalidTableError
+        If a value is missing or is not a str.
+    """
+    sequences = table["sequence"]
+    missing = sequences.isna()
+    if missing.any():
+        raise InvalidTableError(
+            f"{caller}() needs a sequence in every row of the 'sequence' "
+            f"column; found {missing.sum()} missing, the first at index "
+            f"{missing.idxmax()!r}."
+        )
+    kind = pd.api.types.infer_dtype(sequences)
+    if kind not in ("string", "empty"):
+        raise InvalidTableError(
+            f"{caller}() needs str values in the 'sequence' column; "
+            f"found values of kind {kind!r}."
         )

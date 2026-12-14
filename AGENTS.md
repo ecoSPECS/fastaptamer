@@ -33,7 +33,7 @@ ty check
 - Analyses in `src/fastaptamer/analyses/`, file handling only in `formats/`,
   plots in `plots/`, the CLI in `cli/`.
 - Faces (CLI, plots) never compute. Analyses never read or write files or print.
-- Only `formats/_reads.py` imports dnaio; only `analyses/_metrics.py` imports
+- Only `formats/_reads.py` imports dnaio; only `analyses/_cluster.py` imports
   rapidfuzz.
 
 ## Tables and code
