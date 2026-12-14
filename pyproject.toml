@@ -9,7 +9,7 @@ description = "Sequence analysis for combinatorial selections (SELEX): count, cl
 requires-python = ">=3.13"
 license = "GPL-3.0-only"
 license-files = ["LICENSE.txt", "NOTICE"]
-dependencies = ["pandas>=3.0", "numpy>=2.1", "dnaio>=1.2", "rapidfuzz>=3.10", "matplotlib>=3.9", "typer>=0.12"]
+dependencies = ["pandas>=3.1", "numpy>=2.1", "dnaio>=1.2", "rapidfuzz>=3.10", "matplotlib>=3.9", "typer>=0.12"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pyarrow>=17", "ruff", "pre-commit", "ty"]

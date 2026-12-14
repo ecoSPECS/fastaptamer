@@ -3,4 +3,7 @@
 # Derived from FASTAptamer and FASTAptameR 2.0; see NOTICE.
 """Formats: reading and writing sequence and table files."""
 
-__all__: list[str] = []
+from fastaptamer.formats._fasta import write_fasta
+from fastaptamer.formats._tables import read_counts, read_table, write_table
+
+__all__ = ["read_counts", "read_table", "write_fasta", "write_table"]
