@@ -5,6 +5,7 @@
 
 from fastaptamer.analyses._cluster import cluster
 from fastaptamer.analyses._count import count
+from fastaptamer.analyses._enrich import enrich
 from fastaptamer.analyses._motif_search import motif_search
 
-__all__ = ["cluster", "count", "motif_search"]
+__all__ = ["cluster", "count", "enrich", "motif_search"]
