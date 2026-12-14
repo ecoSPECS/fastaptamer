@@ -1,9 +1,17 @@
 from pathlib import Path
 
 import matplotlib
+import matplotlib.pyplot as plt
 import pytest
 
 matplotlib.use("Agg")
+
+
+@pytest.fixture(autouse=True)
+def close_figures():
+    """Close every matplotlib figure a test made, once it is done."""
+    yield
+    plt.close("all")
 
 
 @pytest.fixture

@@ -6,6 +6,12 @@
 from fastaptamer import datasets, errors
 from fastaptamer.analyses import cluster, count, enrich, motif_search
 from fastaptamer.formats import read_table, trim, write_table
+from fastaptamer.plots import (
+    plot_binned_abundance,
+    plot_cumulative_reads,
+    plot_length_histogram,
+    plot_reads_per_rank,
+)
 
 __all__ = [
     "__version__",
@@ -15,6 +21,10 @@ __all__ = [
     "enrich",
     "errors",
     "motif_search",
+    "plot_binned_abundance",
+    "plot_cumulative_reads",
+    "plot_length_histogram",
+    "plot_reads_per_rank",
     "read_table",
     "trim",
     "write_table",
