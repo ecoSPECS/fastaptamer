@@ -10,27 +10,9 @@ from typing import Literal
 import numpy as np
 import pandas as pd
 
-from fastaptamer._validation import require_columns
-from fastaptamer.errors import InvalidTableError
+from fastaptamer._validation import require_columns, require_sequences
 
 __all__ = ["motif_search"]
-
-
-def _check_sequences(sequences: pd.Series) -> None:
-    """Raise InvalidTableError unless every value of ``sequences`` is a str."""
-    missing = sequences.isna()
-    if missing.any():
-        raise InvalidTableError(
-            "motif_search() needs a sequence in every row of the 'sequence' "
-            f"column; found {missing.sum()} missing, the first at index "
-            f"{missing.idxmax()!r}."
-        )
-    kind = pd.api.types.infer_dtype(sequences)
-    if kind not in ("string", "empty"):
-        raise InvalidTableError(
-            "motif_search() needs str values in the 'sequence' column; "
-            f"found values of kind {kind!r}."
-        )
 
 
 def _pattern_regex(pattern: str, degenerate: bool) -> re.Pattern[str]:
@@ -162,7 +144,7 @@ def motif_search(
     1  TT(GTAC)      1
     """
     require_columns(table, ["sequence"], caller="motif_search")
-    _check_sequences(table["sequence"])
+    require_sequences(table, caller="motif_search")
     if isinstance(patterns, str):
         patterns = [patterns]
     if len(patterns) == 0 or "" in patterns:
