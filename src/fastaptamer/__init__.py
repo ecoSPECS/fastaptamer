@@ -5,7 +5,8 @@
 
 from fastaptamer import errors
 from fastaptamer._examples import example_file
+from fastaptamer.analyses import count
 
-__all__ = ["__version__", "errors", "example_file"]
+__all__ = ["__version__", "count", "errors", "example_file"]
 
 __version__ = "0.1.0a1"

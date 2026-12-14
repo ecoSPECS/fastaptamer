@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 ecospecs authors.
+# Derived from FASTAptamer and FASTAptameR 2.0; see NOTICE.
+"""Analyses: functions that turn reads or tables into tables."""
+
+from fastaptamer.analyses._count import count
+
+__all__ = ["count"]
