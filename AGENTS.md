@@ -1,0 +1,59 @@
+# Working on fastaptamer
+
+fastaptamer is a Python package and command-line tool for analysing sequencing
+data from combinatorial selections (SELEX): count, cluster, enrich and search.
+It reimplements FASTAptamer and FASTAptameR 2.0 (see `NOTICE`).
+The Perl scripts at the repo root (`fastaptamer_*`) and `t/` are the legacy
+reference. Do not edit them.
+
+## Setup
+
+```bash
+uv venv
+uv pip install -e ".[dev]"
+source .venv/bin/activate   # the pre-commit ty hook needs ty on PATH
+pre-commit install
+```
+
+There is no lock file. Do not run `uv lock` or `uv sync`.
+
+## Checks before any commit
+
+```bash
+pytest
+ruff check .
+ruff format --check .
+ty check
+```
+
+## Layout
+
+- Analyses in `src/fastaptamer/analyses/`, file handling only in `formats/`,
+  plots in `plots/`, the CLI in `cli/`.
+- Faces (CLI, plots) never compute. Analyses never read or write files or print.
+- Only `formats/_reads.py` imports dnaio; only `analyses/_metrics.py` imports
+  rapidfuzz.
+
+## Tables and code
+
+- Analyses return pandas DataFrames with the default index.
+- Column names come only from `_columns.py`; no other `src/` file spells one.
+- numpydoc docstrings with a runnable doctest on every public function.
+- Every file under `src/` starts with the three-line license header used in
+  `src/fastaptamer/__init__.py`.
+
+## Tests
+
+- pytest, one behaviour per test, through the public API (`import fastaptamer
+  as fa`); never import a name starting with `_`.
+- Small inputs visible in the test, with the expected table written out.
+- Expected values come from the definition, worked out by hand; never copied
+  from what an old tool printed.
+
+## Git
+
+- Work on a branch. Stage files by path; never `git add -A` or `git add .`.
+- Never commit `docs/superpowers/` or `FASTAptameR-2.0/`.
+- No AI attribution lines (`Co-Authored-By`, "Generated with") in commits.
+
+Deliberate differences from the old tools: `docs/differences-from-fastaptamer.md`.
