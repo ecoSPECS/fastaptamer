@@ -17,8 +17,8 @@ def enrich(
 ) -> pd.DataFrame:
     """Compare each round of a selection with the round before it.
 
-    The round tables are stacked one below the other, in the order given.
-    The result has one row per sequence and round, with the columns:
+    The result has one row per sequence and round, first round first, with
+    the columns:
 
     - ``round``: the round name.
     - every column of the round tables, unchanged. A column that only some
@@ -85,6 +85,8 @@ def enrich(
             )
 
     if not keep_missing:
+        # Keep the sequences that every round has. Rounds with AAAA, CCCC,
+        # GGGG and with CCCC, AAAA, TTTT both have only AAAA and CCCC.
         found = [set(table["sequence"]) for table in rounds.values()]
         in_every_round = set.intersection(*found)
         rounds = {
@@ -92,15 +94,17 @@ def enrich(
             for name, table in rounds.items()
         }
 
-    # A round's enrichment is its rpm over the rpm of the same sequence in the
-    # round before. The first round has no round before.
+    # A round's enrichment column is its rpm over the rpm of the same sequence
+    # in the round before. rpm_before maps sequence to that rpm; it is empty
+    # for the first round, and a sequence not in it gets a missing value.
     enrichment = {}
-    rpm_before = pd.Series(dtype="float64")
+    rpm_before = {}
     for name, table in rounds.items():
         enrichment[name] = table["rpm"] / table["sequence"].map(rpm_before)
-        rpm_before = table.set_index("sequence")["rpm"]
+        rpm_before = dict(zip(table["sequence"], table["rpm"], strict=True))
 
-    # The round tables one below the other, with the round name in front.
+    # The round tables one below the other, with the round name in front, and
+    # the enrichment columns of the rounds joined in the same order.
     result = pd.concat(rounds, names=["round"])
     result["enrichment"] = pd.concat(enrichment)
     result["log2_enrichment"] = np.log2(result["enrichment"])
