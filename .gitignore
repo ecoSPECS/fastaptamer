@@ -8,3 +8,5 @@ build/
 legacy/
 docs/_build/
 docs/generated/
+docs/tutorials/
+tutorials/data/

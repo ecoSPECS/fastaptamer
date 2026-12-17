@@ -131,6 +131,9 @@ fastaptamer enrich r1.csv r2.csv --names r1,r2 -o enriched.csv
 `fastaptamer --help` lists the commands, and `fastaptamer count --help` the
 options of one.
 
+Longer walk-throughs on real data are in the
+[tutorials](https://fastaptamer.readthedocs.io/en/latest/tutorials/index.html).
+
 ## Contributing
 
 fastaptamer is open to everyone, and we'd like it to be useful to as many labs
