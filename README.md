@@ -44,15 +44,15 @@ trimmed and drawn with the plot functions of fastaptamer.*
 - **Fast.** Counting a round of 100,000 reads takes well under a second.
 
 | | **fastaptamer** | FASTAptamer (Perl) | FASTAptameR 2.0 (R, web app) |
-| --- | --- | --- | --- |
-| Trim primers | `trim`, with cutadapt | no | no |
-| Count | `count` | `fastaptamer_count` | Count |
-| Motif search | `motif_search` | `fastaptamer_search` | Motif Search |
-| Cluster | `cluster` | `fastaptamer_cluster` | Cluster |
-| Enrich | `enrich`, any number of rounds | `fastaptamer_enrich`, 2-3 rounds | Enrich, 2 rounds |
-| Plots | yes, matplotlib | no | yes |
-| Command line | yes | yes | no |
-| Python | yes | no | no |
+| --- | :---: | :---: | :---: |
+| Trim primers | ✓ | ✗ | ✗ |
+| Count | ✓ | ✓ | ✓ |
+| Motif search | ✓ | ✓ | ✓ |
+| Cluster | ✓ | ✓ | ✓ |
+| Enrich | ✓ any number of rounds | ✓ 2-3 rounds | ✓ 2 rounds |
+| Plots | ✓ | ✗ | ✓ |
+| Command line | ✓ | ✓ | ✗ |
+| Python | ✓ | ✗ | ✗ |
 
 **Coming next:** the rest of FASTAptameR 2.0 (sequence distance, translation,
 motif discovery, mutation networks, cluster and motif tracking across rounds
