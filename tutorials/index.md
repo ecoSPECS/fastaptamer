@@ -1,8 +1,8 @@
 # Tutorials
 
-Each tutorial is a notebook that was run on public data, with its output
-saved. The docs don't run them again; the top of each says when it was last
-run, and the data are downloaded when you run one yourself.
+The first three tutorials are notebooks that were run on public data, with
+their output saved. The docs don't run them again; the top of each says when
+it was last run, and the data are downloaded when you run one yourself.
 
 ```{toctree}
 :maxdepth: 1
