@@ -3,8 +3,9 @@
 # Derived from FASTAptamer and FASTAptameR 2.0; see NOTICE.
 """Reading and writing tables as CSV or FASTA files."""
 
+import csv
+import io
 import os
-import re
 from pathlib import Path
 
 import pandas as pd
@@ -17,54 +18,82 @@ __all__ = ["read_table", "write_table"]
 
 def _read_fasta(path: str | os.PathLike) -> pd.DataFrame:
     """Read a count or cluster table from FASTA with the numbers in each header."""
-    cluster_names = ["cluster", "rank_in_cluster", "seed_distance"]
-    # A rank may carry a suffix such as 2(2) to tell tied sequences apart.
-    rank_pattern = re.compile(r"(\d+)(?:\(\d+\))?")
-    records: list[dict] = []
+    numbers, headers, sequences = [], [], []
     with open(path, encoding="utf-8") as handle:
-        for number, line in enumerate(handle, start=1):
-            line = line.rstrip("\r\n")
-            where = f"{os.fspath(path)}, line {number}"
-            if not line.startswith(">"):
-                if not records:
-                    raise FileFormatError(
-                        f"{where}: expected a header line starting with '>', "
-                        f"found {line!r}."
-                    )
-                records[-1]["sequence"] += line
-                continue
-            fields = line[1:].split("-")
-            rank = rank_pattern.fullmatch(fields[0])
-            try:
-                if rank is None or len(fields) not in (3, 6):
-                    raise ValueError
-                record = {
-                    "sequence": "",
-                    "reads": int(fields[1]),
-                    "rank": int(rank.group(1)),
-                    "rpm": float(fields[2]),
-                }
-                for name, field in zip(cluster_names, fields[3:], strict=False):
-                    record[name] = None if field == "NC" else int(field)
-            except ValueError:
+        for number, line in enumerate(handle.read().splitlines(), start=1):
+            if line.startswith(">"):
+                numbers.append(number)
+                headers.append(line[1:])
+                sequences.append("")
+            elif headers:
+                # A sequence may be written over several lines.
+                sequences[-1] += line
+            else:
                 raise FileFormatError(
-                    f"{where}: expected a header >rank-reads-rpm or "
-                    ">rank-reads-rpm-cluster-rank_in_cluster-seed_distance, "
-                    f"found {line!r}. A file of raw reads is counted with fa.count."
-                ) from None
-            if records and record.keys() != records[0].keys():
-                kind = "cluster" if "cluster" in records[0] else "count"
-                raise FileFormatError(
-                    f"{where}: expected a {kind} header like the one on line 1, "
-                    f"found {line!r}. A file holds one kind of table, count or "
-                    "cluster."
+                    f"{os.fspath(path)}, line {number}: expected a header line "
+                    f"starting with '>', found {line!r}."
                 )
-            records.append(record)
-
     dtypes = {"sequence": "str", "reads": "int64", "rank": "int64", "rpm": "float64"}
-    if records and "cluster" in records[0]:
-        dtypes |= dict.fromkeys(cluster_names, "Int64")
-    return pd.DataFrame(records, columns=list(dtypes)).astype(dtypes)
+    if not headers:
+        return pd.DataFrame(columns=list(dtypes)).astype(dtypes)
+
+    # A header is rank-reads-rpm, and in a cluster table also
+    # cluster-rank_in_cluster-seed_distance. All headers are split at once,
+    # every field as text, and then checked and converted column by column.
+    widths = pd.Series([header.count("-") + 1 for header in headers])
+    fields = pd.read_csv(
+        io.StringIO("\n".join(headers)),
+        sep="-",
+        header=None,
+        names=range(max(widths.max(), 3)),
+        dtype="str",
+        keep_default_na=False,
+        quoting=csv.QUOTE_NONE,
+        skip_blank_lines=False,
+    ).fillna("")
+    width = widths.iloc[0]
+    # A rank may carry a suffix such as 2(2) to tell tied sequences apart.
+    ranks = fields[0].str.replace(r"\(\d+\)$", "", regex=True)
+    rpm = pd.to_numeric(fields[2], errors="coerce").astype("float64")
+    good = (
+        (widths == width)
+        & widths.isin([3, 6])
+        & ranks.str.isdecimal()
+        & fields[1].str.isdecimal()
+        & rpm.notna()
+    )
+    # NC means "not in a cluster".
+    for column in range(3, width):
+        good &= fields[column].str.isdecimal() | (fields[column] == "NC")
+
+    if not good.all():
+        index = int(good.idxmin())
+        where = f"{os.fspath(path)}, line {numbers[index]}"
+        found = f">{headers[index]}"
+        if width in (3, 6) and widths[index] in (3, 6) and widths[index] != width:
+            kind = "cluster" if width == 6 else "count"
+            raise FileFormatError(
+                f"{where}: expected a {kind} header like the one on line 1, "
+                f"found {found!r}. A file holds one kind of table, count or cluster."
+            )
+        raise FileFormatError(
+            f"{where}: expected a header >rank-reads-rpm or "
+            ">rank-reads-rpm-cluster-rank_in_cluster-seed_distance, "
+            f"found {found!r}. A file of raw reads is counted with fa.count."
+        )
+
+    table = pd.DataFrame(
+        {
+            "sequence": pd.Series(sequences, dtype="str"),
+            "reads": fields[1].astype("int64"),
+            "rank": ranks.astype("int64"),
+            "rpm": rpm,
+        }
+    )
+    cluster_names = ["cluster", "rank_in_cluster", "seed_distance"]
+    for column, name in zip(range(3, width), cluster_names, strict=False):
+        table[name] = fields[column].replace("NC", None).astype("Int64")
+    return table
 
 
 def _write_fasta(table: pd.DataFrame, path: str | os.PathLike) -> None:
