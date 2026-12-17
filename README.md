@@ -29,19 +29,25 @@ trimmed and drawn with the plot functions of fastaptamer.*
 
 ## What it does
 
-- **Every step of a selection analysis**: trim the primers off the reads,
-  count the unique sequences, search them for motifs (with IUPAC codes),
-  cluster them into families, follow them across any number of rounds, and
-  plot the results.
-- **In Python or on the command line.** Each step is one function that
-  returns a pandas DataFrame, and one `fastaptamer` command.
-- **Checked against the original tools.** On two public selections, counts,
-  clusters and enrichment match FASTAptamer and FASTAptameR 2.0 row by row;
-  where they differ, the old tools have a bug or round their numbers
-  ([#11](https://github.com/ecoSPECS/fastaptamer/issues/11)).
-- **Known bugs fixed.** A motif search with several patterns finds them in any
-  order, and clustering compares every sequence with the seed.
-- **Fast.** Counting a round of 100,000 reads takes well under a second.
+fastaptamer takes the reads of each round of a selection and
+
+- trims the primers off,
+- counts the unique sequences,
+- searches them for motifs, IUPAC codes included,
+- clusters them into families of similar sequences,
+- follows each sequence from round to round, over any number of rounds,
+- plots the results.
+
+Each step is a Python function that returns a pandas DataFrame, and a
+`fastaptamer` command.
+
+We checked it against FASTAptamer and FASTAptameR 2.0 on two public
+selections, and counts, clusters and enrichment agree row by row. Where they
+don't, the old tools round their numbers or have a bug
+([#11](https://github.com/ecoSPECS/fastaptamer/issues/11)). Two of those bugs
+are fixed here: a search for several patterns finds them in any order, and
+clustering no longer skips the last sequence. Counting a round of 100,000
+reads takes well under a second.
 
 | | **fastaptamer** | FASTAptamer (Perl) | FASTAptameR 2.0 (R, web app) |
 | --- | :---: | :---: | :---: |
@@ -54,11 +60,9 @@ trimmed and drawn with the plot functions of fastaptamer.*
 | Command line | ✓ | ✓ | ✗ |
 | Python | ✓ | ✗ | ✗ |
 
-**Coming next:** the rest of FASTAptameR 2.0 (sequence distance, translation,
-motif discovery, mutation networks, cluster and motif tracking across rounds
-and more), so that everything it offers is available in Python and on the
-command line too. See the plan in
-[#24](https://github.com/ecoSPECS/fastaptamer/issues/24).
+The rest of FASTAptameR 2.0 comes next: sequence distance, translation,
+motif discovery, mutation networks, tracking clusters and motifs across rounds
+and more ([#24](https://github.com/ecoSPECS/fastaptamer/issues/24)).
 
 ## Install
 
