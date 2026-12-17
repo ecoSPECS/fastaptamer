@@ -6,10 +6,16 @@ build-backend = "setuptools.build_meta"
 name = "fastaptamer"
 version = "0.1.0a1"
 description = "Sequence analysis for combinatorial selections (SELEX): count, cluster, enrich and search."
+readme = "README.md"
 requires-python = ">=3.13"
 license = "GPL-3.0-only"
 license-files = ["LICENSE.txt", "NOTICE"]
 dependencies = ["pandas>=3.1", "numpy>=2.1", "dnaio>=1.2", "rapidfuzz>=3.10", "matplotlib>=3.9"]
+
+[project.urls]
+Documentation = "https://fastaptamer.readthedocs.io"
+Source = "https://github.com/ecoSPECS/fastaptamer"
+Issues = "https://github.com/ecoSPECS/fastaptamer/issues"
 
 [project.scripts]
 fastaptamer = "fastaptamer.cli:main"
