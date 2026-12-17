@@ -17,6 +17,14 @@ fastaptamer = "fastaptamer.cli:main"
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff", "pre-commit", "ty", "cutadapt>=5.0"]
 trim = ["cutadapt>=5.0"]
+docs = [
+    "sphinx>=8",
+    "pydata-sphinx-theme>=0.16",
+    "numpydoc>=1.8",
+    "myst-nb>=1.2",
+    "sphinxcontrib-programoutput>=0.17",
+    "sphinx-design>=0.6",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
