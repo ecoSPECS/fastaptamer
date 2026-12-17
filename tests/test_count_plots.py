@@ -17,7 +17,9 @@ def test_cumulative_reads_draws_the_running_share():
 
 
 def test_length_histogram_sums_reads_per_length():
-    table = pd.DataFrame({"length": [6, 5, 6, 7], "reads": [3, 4, 2, 1]})
+    table = pd.DataFrame(
+        {"sequence": ["AAAAAA", "AAAAA", "CCCCCC", "AAAAAAA"], "reads": [3, 4, 2, 1]}
+    )
     ax = fa.plot_length_histogram(table)
     bars = ax.containers[0]
     centres = [bar.get_x() + bar.get_width() / 2 for bar in bars]
@@ -27,7 +29,7 @@ def test_length_histogram_sums_reads_per_length():
 
 
 def test_length_histogram_counts_sequences():
-    table = pd.DataFrame({"length": [6, 5, 6, 7]})
+    table = pd.DataFrame({"sequence": ["AAAAAA", "AAAAA", "CCCCCC", "AAAAAAA"]})
     ax = fa.plot_length_histogram(table, y="sequences")
     bars = ax.containers[0]
     centres = [bar.get_x() + bar.get_width() / 2 for bar in bars]
@@ -37,7 +39,7 @@ def test_length_histogram_counts_sequences():
 
 
 def test_length_histogram_rejects_an_unknown_y():
-    table = pd.DataFrame({"length": [6], "reads": [3]})
+    table = pd.DataFrame({"sequence": ["AAAAAA"], "reads": [3]})
     with pytest.raises(ValueError, match="rpm"):
         fa.plot_length_histogram(table, y="rpm")
 
@@ -78,7 +80,7 @@ def test_binned_abundance_rejects_bad_bins(bins):
     ],
 )
 def test_plot_draws_on_the_given_axes(plot):
-    table = pd.DataFrame({"reads": [3, 1], "length": [6, 6]})
+    table = pd.DataFrame({"reads": [3, 1], "sequence": ["AAAAAA", "CCCCCC"]})
     _, ax = plt.subplots()
     assert plot(table, ax=ax) is ax
     assert len(ax.lines) + len(ax.patches) > 0
@@ -93,7 +95,7 @@ def test_plot_draws_on_the_given_axes(plot):
     ],
 )
 def test_plot_passes_keywords_to_matplotlib(plot):
-    table = pd.DataFrame({"reads": [3, 1], "length": [6, 6]})
+    table = pd.DataFrame({"reads": [3, 1], "sequence": ["AAAAAA", "CCCCCC"]})
     ax = plot(table, label="round 1")
     _, labels = ax.get_legend_handles_labels()
     assert labels == ["round 1"]
@@ -102,10 +104,10 @@ def test_plot_passes_keywords_to_matplotlib(plot):
 @pytest.mark.parametrize(
     ("plot", "columns"),
     [
-        (fa.plot_cumulative_reads, {"length": [6]}),
+        (fa.plot_cumulative_reads, {"sequence": ["AAAAAA"]}),
         (fa.plot_length_histogram, {"reads": [3]}),
-        (fa.plot_length_histogram, {"length": [6]}),
-        (fa.plot_binned_abundance, {"length": [6]}),
+        (fa.plot_length_histogram, {"sequence": ["AAAAAA"]}),
+        (fa.plot_binned_abundance, {"sequence": ["AAAAAA"]}),
     ],
 )
 def test_plot_rejects_a_missing_column(plot, columns):

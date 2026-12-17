@@ -25,7 +25,6 @@ def count(path: str | os.PathLike, *, reverse_complement: bool = False) -> pd.Da
       same number of reads share a rank (1, 2, 2, 4).
     - ``rpm``: reads per million, ``reads / total reads * 1,000,000``, which
       lets rounds sequenced to different depths be compared.
-    - ``length``: the number of letters in the sequence.
 
     Parameters
     ----------
@@ -72,5 +71,4 @@ def count(path: str | os.PathLike, *, reverse_complement: bool = False) -> pd.Da
     )
     table["rank"] = table["reads"].rank(method="min", ascending=False).astype("int64")
     table["rpm"] = table["reads"] / table["reads"].sum() * 1_000_000
-    table["length"] = table["sequence"].str.len()
     return table

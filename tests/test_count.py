@@ -16,7 +16,6 @@ def test_count_gives_one_row_per_unique_sequence(write_fastq):
             "reads": [3, 1],
             "rank": [1, 2],
             "rpm": [750000.0, 250000.0],
-            "length": [6, 4],
         }
     )
     assert_frame_equal(fa.count(path), expected)
@@ -66,7 +65,7 @@ def test_count_of_an_empty_file_keeps_all_columns(tmp_path):
     path = tmp_path / "empty.fastq"
     path.write_text("")
     result = fa.count(path)
-    assert result.columns.tolist() == ["sequence", "reads", "rank", "rpm", "length"]
+    assert result.columns.tolist() == ["sequence", "reads", "rank", "rpm"]
     assert len(result) == 0
 
 

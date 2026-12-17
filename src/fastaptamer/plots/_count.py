@@ -93,7 +93,7 @@ def plot_length_histogram(
     Parameters
     ----------
     table : pandas.DataFrame
-        Table with a ``length`` column, and a ``reads`` column if ``y`` is
+        Table with a ``sequence`` column, and a ``reads`` column if ``y`` is
         "reads", such as the result of :func:`fastaptamer.count`.
     y : str, default "reads"
         What the height of a bar is.
@@ -116,7 +116,7 @@ def plot_length_histogram(
     ValueError
         If ``y`` is neither "reads" nor "sequences".
     fastaptamer.errors.MissingColumnError
-        If ``table`` has no ``length`` column, or no ``reads`` column when
+        If ``table`` has no ``sequence`` column, or no ``reads`` column when
         ``y`` is "reads".
 
     Examples
@@ -129,11 +129,11 @@ def plot_length_histogram(
     ('length', 'sequences')
     """
     if y == "reads":
-        require_columns(table, ["length", "reads"], caller="plot_length_histogram")
-        heights = table.groupby("length")["reads"].sum()
+        require_columns(table, ["sequence", "reads"], caller="plot_length_histogram")
+        heights = table.groupby(table["sequence"].str.len())["reads"].sum()
     elif y == "sequences":
-        require_columns(table, ["length"], caller="plot_length_histogram")
-        heights = table.groupby("length").size()
+        require_columns(table, ["sequence"], caller="plot_length_histogram")
+        heights = table.groupby(table["sequence"].str.len()).size()
     else:
         raise ValueError(f"y must be 'reads' or 'sequences'; got {y!r}.")
     if ax is None:
