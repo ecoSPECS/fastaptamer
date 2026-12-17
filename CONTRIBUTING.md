@@ -1,7 +1,31 @@
 # Contributing
 
-Thanks for helping with fastaptamer. Bug reports, questions, fixes to the docs
-and new code are all welcome.
+Thanks for helping with fastaptamer. We want it to be useful to anyone who
+works with selection data, and that only happens with feedback from the
+people who use it. You don't need to be an expert in Python or in SELEX to
+help, and no contribution is too small.
+
+## Ways to help
+
+Code is only one of them:
+
+- Use fastaptamer on your own data and tell us how it went, good or bad.
+- Report a bug, or something that confused you.
+- Improve the docs and tutorials. A clearer sentence or a fixed typo helps the
+  next person as much as new code.
+- Answer a question in an issue if you know the answer.
+- Fix a bug or add a feature.
+- If fastaptamer helped your work, cite it and tell colleagues about it.
+
+## Where to start
+
+Issues labelled
+[good first issue](https://github.com/ecoSPECS/fastaptamer/labels/good%20first%20issue)
+are small and well described, a good way to get to know the code. Those
+labelled [help wanted](https://github.com/ecoSPECS/fastaptamer/labels/help%20wanted)
+are things we'd especially like a hand with. Leave a comment on the issue
+before you start, so two people don't work on the same thing, and feel free to
+open a draft pull request early and ask questions there.
 
 ## Reporting a problem or asking a question
 
@@ -89,6 +113,11 @@ only in `formats/_trim.py`.
 
 ## Pull requests
 
+Every pull request is read by a maintainer before it's merged. That can take a
+few days; if you hear nothing for a week, a friendly ping on the pull request
+is welcome. Expect some back and forth: it's how the code stays consistent,
+not a judgement of your work.
+
 - Work on a branch, one pull request per issue, with few commits.
 - Fill in the pull request template. Titles start with `[ENH]` (new or better
   code), `[BUG]` (a fix), `[MNT]` (CI, tooling, tests) or `[DOC]`
@@ -111,3 +140,9 @@ have bugs, is written up in issues
 [#32](https://github.com/ecoSPECS/fastaptamer/issues/32) (Perl),
 [#33](https://github.com/ecoSPECS/fastaptamer/issues/33) (FASTAptameR 2.0) and
 [#11](https://github.com/ecoSPECS/fastaptamer/issues/11) (a second data set).
+
+## Being kind
+
+Be friendly and patient with each other, in issues, reviews and everywhere
+else. People come to this project with different backgrounds and amounts of
+experience, and everyone should feel welcome to ask and to help.
