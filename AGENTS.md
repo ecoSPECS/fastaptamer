@@ -73,4 +73,5 @@ ty check
 - Pull request descriptions fill in `.github/PULL_REQUEST_TEMPLATE.md` and add no
   other headings; titles start with [ENH], [MNT], [DOC] or [BUG].
 
-Deliberate differences from the old tools: `docs/differences-from-fastaptamer.md`.
+Deliberate differences from the old tools are listed in the comments of issues
+#32 (Perl) and #33 (FASTAptameR 2.0), and #11 for a second data set.

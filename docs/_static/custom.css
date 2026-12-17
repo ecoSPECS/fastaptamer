@@ -1,0 +1,20 @@
+/* The home page shows the logo instead of its title. */
+section#fastaptamer > h1 {
+  display: none;
+}
+
+.fa-hero {
+  text-align: center;
+  margin: 2rem 0 2.5rem;
+}
+
+.fa-hero img {
+  height: 5rem;
+  margin-bottom: 1rem;
+}
+
+.fa-hero p {
+  font-size: 1.15rem;
+  color: var(--pst-color-text-muted);
+  margin: 0;
+}

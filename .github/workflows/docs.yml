@@ -1,0 +1,33 @@
+name: Docs
+
+# Its own workflow, so a pull request that only changes docs/ or a .md file
+# still builds the docs; ci.yml skips those.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The docs, with warnings as errors, so a broken docstring fails the PR.
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v7
+      - name: Install
+        run: uv pip install --system -e ".[docs]"
+      - name: Build
+        run: sphinx-build -W --keep-going -b html docs docs/_build/html
