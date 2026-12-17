@@ -3,16 +3,18 @@
 # Derived from FASTAptamer and FASTAptameR 2.0; see NOTICE.
 """Plots of an enrichment table."""
 
-from collections.abc import Sequence
-from typing import Any
+from __future__ import annotations
 
-import matplotlib.pyplot as plt
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
+
 import pandas as pd
-from matplotlib.axes import Axes
-from matplotlib.lines import AxLine
 
 from fastaptamer._validation import require_columns
 
+# matplotlib is imported where a plot is drawn, to keep `import fastaptamer` fast.
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
 __all__ = ["plot_enrichment", "plot_enrichment_histogram"]
 
 
@@ -104,7 +106,11 @@ def plot_enrichment(
     require_columns(table, ["round", "rpm", "enrichment"], caller="plot_enrichment")
     rows, before, round = _rows_of_step(table, round, "enrichment")
     if ax is None:
+        import matplotlib.pyplot as plt
+
         _, ax = plt.subplots()
+
+    from matplotlib.lines import AxLine
 
     rpm_before = rows["rpm"] / rows["enrichment"]
     ax.scatter(rpm_before.to_numpy(), rows["rpm"].to_numpy(), **kwargs)
@@ -180,6 +186,8 @@ def plot_enrichment_histogram(
     )
     rows, before, round = _rows_of_step(table, round, "log2_enrichment")
     if ax is None:
+        import matplotlib.pyplot as plt
+
         _, ax = plt.subplots()
 
     ax.hist(rows["log2_enrichment"].to_numpy(), bins=bins, **kwargs)
