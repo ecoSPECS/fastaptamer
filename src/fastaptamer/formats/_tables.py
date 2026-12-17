@@ -64,9 +64,7 @@ def _read_fasta(path: str | os.PathLike) -> pd.DataFrame:
     dtypes = {"sequence": "str", "reads": "int64", "rank": "int64", "rpm": "float64"}
     if records and "cluster" in records[0]:
         dtypes |= dict.fromkeys(cluster_names, "Int64")
-    table = pd.DataFrame(records, columns=list(dtypes))
-    table.insert(4, "length", table["sequence"].str.len())
-    return table.astype(dtypes | {"length": "int64"})
+    return pd.DataFrame(records, columns=list(dtypes)).astype(dtypes)
 
 
 def _write_fasta(table: pd.DataFrame, path: str | os.PathLike) -> None:
@@ -128,10 +126,10 @@ def read_table(path: str | os.PathLike) -> pd.DataFrame:
     --------
     >>> import fastaptamer as fa
     >>> fa.read_table("round1_counts.csv")  # doctest: +SKIP
-      sequence  reads  rank       rpm  length
-    0   ACGTAC      3     1  600000.0       6
-    1   ACGTAA      1     2  200000.0       6
-    2   TTGTAC      1     2  200000.0       6
+      sequence  reads  rank       rpm
+    0   ACGTAC      3     1  600000.0
+    1   ACGTAA      1     2  200000.0
+    2   TTGTAC      1     2  200000.0
     """
     extension = Path(path).suffix.lower()
     if extension in (".fasta", ".fa"):
