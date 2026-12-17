@@ -155,4 +155,5 @@ install
 getting-started
 cli
 api
+contributing
 ```
