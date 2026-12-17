@@ -1,3 +1,6 @@
+import subprocess
+import sys
+
 import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
@@ -123,3 +126,12 @@ def test_a_library_error_prints_one_line_and_returns_1(tmp_path, capsys):
     assert err.startswith("Error:")
     assert "missing.fastq" in err
     assert len(err.splitlines()) == 1
+
+
+def test_import_does_not_load_matplotlib():
+    # A fresh interpreter, so other tests can't have loaded it already.
+    code = "import sys, fastaptamer; print('matplotlib' in sys.modules)"
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True
+    )
+    assert result.stdout.strip() == "False"

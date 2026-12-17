@@ -3,18 +3,20 @@
 # Derived from FASTAptamer and FASTAptameR 2.0; see NOTICE.
 """Plots of a count table."""
 
+from __future__ import annotations
+
 from collections.abc import Sequence
 from itertools import pairwise
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.axes import Axes
-from matplotlib.ticker import MaxNLocator
 
 from fastaptamer._validation import require_columns
 
+# matplotlib is imported where a plot is drawn, to keep `import fastaptamer` fast.
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
 __all__ = [
     "plot_binned_abundance",
     "plot_cumulative_reads",
@@ -74,6 +76,8 @@ def plot_cumulative_reads(
     """
     require_columns(table, ["reads"], caller="plot_cumulative_reads")
     if ax is None:
+        import matplotlib.pyplot as plt
+
         _, ax = plt.subplots()
 
     reads = table["reads"].sort_values(ascending=False).to_numpy()
@@ -137,9 +141,13 @@ def plot_length_histogram(
     else:
         raise ValueError(f"y must be 'reads' or 'sequences'; got {y!r}.")
     if ax is None:
+        import matplotlib.pyplot as plt
+
         _, ax = plt.subplots()
 
     ax.bar(heights.index, heights.to_numpy(), **kwargs)
+    from matplotlib.ticker import MaxNLocator
+
     ax.xaxis.set_major_locator(MaxNLocator(integer=True))
     ax.set_xlabel("length")
     ax.set_ylabel(y)
@@ -204,6 +212,8 @@ def plot_binned_abundance(
             f"before; got {bins!r}."
         )
     if ax is None:
+        import matplotlib.pyplot as plt
+
         _, ax = plt.subplots()
 
     # A bin holds lower <= reads < next lower; reads below the first lower
