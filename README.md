@@ -10,11 +10,8 @@
 [![Python](https://img.shields.io/badge/python-3.13%20%7C%203.14%20%7C%203.15-blue)](https://github.com/ecoSPECS/fastaptamer#install)
 [![Licence](https://img.shields.io/badge/licence-GPL--3.0-blue)](https://github.com/ecoSPECS/fastaptamer/blob/main/LICENSE.txt)
 
-fastaptamer is a Python package and command-line tool for analysing
-sequencing data from combinatorial selections (SELEX). It trims the primers
-off the reads, counts the unique sequences of each round, groups them into
-clusters, searches them for motifs, follows each sequence from round to round
-and plots the results. Every table is a pandas DataFrame.
+fastaptamer is a Python package and command-line tool for analysing the
+sequencing data of selection experiments such as SELEX.
 
 It is a reimplementation of
 [FASTAptamer](https://github.com/FASTAptamer/FASTAptamer) and
