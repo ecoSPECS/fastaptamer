@@ -70,7 +70,7 @@ you need it:
 ```bash
 uv venv --python 3.13
 source .venv/bin/activate
-uv pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
+uv pip install "fastaptamer @ git+https://github.com/ecoSPECS/fastaptamer"
 ```
 
 No uv yet? Install it with `curl -LsSf https://astral.sh/uv/install.sh | sh`,
@@ -80,13 +80,18 @@ for Windows.
 **With pip**, in a virtual environment:
 
 ```bash
-pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
+pip install "fastaptamer @ git+https://github.com/ecoSPECS/fastaptamer"
 ```
 
-`[trim]` adds cutadapt, for cutting the primers off the reads; leave it out if
-your reads are already trimmed. The
-[install guide](https://fastaptamer.readthedocs.io/en/latest/install.html) has
-more, such as installing just the command with `uv tool install`.
+To cut the primers off the reads with `trim`, also install the optional
+`trim` extra, which adds [cutadapt](https://cutadapt.readthedocs.io):
+
+```bash
+uv pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
+```
+
+The [install guide](https://fastaptamer.readthedocs.io/en/latest/install.html)
+has more, such as installing just the command with `uv tool install`.
 
 ## Usage
 

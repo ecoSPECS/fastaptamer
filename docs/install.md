@@ -43,19 +43,15 @@ Then, in the folder where you want to work, make an environment with Python
 ```bash
 uv venv --python 3.13
 source .venv/bin/activate     # on Windows: .venv\Scripts\activate
-uv pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
+uv pip install "fastaptamer @ git+https://github.com/ecoSPECS/fastaptamer"
 ```
-
-The `[trim]` extra adds
-[cutadapt](https://cutadapt.readthedocs.io), which {func}`fastaptamer.trim`
-needs; leave it out if your reads are already trimmed.
 
 If you only want the `fastaptamer` command and not the Python package, uv
 can install it as a tool, in an environment of its own, with the command on
 your `PATH`:
 
 ```bash
-uv tool install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
+uv tool install "fastaptamer @ git+https://github.com/ecoSPECS/fastaptamer"
 ```
 
 ## Installing with pip
@@ -64,8 +60,23 @@ With pip, install into a virtual environment you made with
 [venv](https://docs.python.org/3/library/venv.html) or conda:
 
 ```bash
-pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
+pip install "fastaptamer @ git+https://github.com/ecoSPECS/fastaptamer"
 ```
+
+## Trimming primers (optional)
+
+{func}`fastaptamer.trim` cuts the primers off the reads with
+[cutadapt](https://cutadapt.readthedocs.io), which is not installed by
+default. If your reads still have their primers, install the `trim` extra
+as well:
+
+```bash
+uv pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
+```
+
+With pip, it is the same command without `uv`. cutadapt comes ready-built
+for Python up to 3.13; on a newer Python, installing it may need a C
+compiler.
 
 ## Checking the installation
 

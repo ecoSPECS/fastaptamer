@@ -46,7 +46,7 @@ source .venv/bin/activate
 **3. Install fastaptamer:**
 
 ```bash
-uv pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
+uv pip install "fastaptamer @ git+https://github.com/ecoSPECS/fastaptamer"
 ```
 ````
 
@@ -56,13 +56,13 @@ uv pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
 In a virtual environment of your own, with Python 3.13 or newer:
 
 ```bash
-pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
+pip install "fastaptamer @ git+https://github.com/ecoSPECS/fastaptamer"
 ```
 ````
 `````
 
-Windows, the command line on its own and development installs are on the
-[install page](install.md).
+To trim primers, add the optional `trim` extra; this, Windows, the command
+line on its own and development installs are on the [install page](install.md).
 
 ## A first look
 
