@@ -29,46 +29,64 @@ trimmed and drawn with the plot functions of fastaptamer.*
 
 ## What it does
 
-| | FASTAptamer (Perl) | FASTAptameR 2.0 (R, web app) | fastaptamer |
-| --- | --- | --- | --- |
-| Trim primers | no | no | `trim`, with cutadapt |
-| Count | `fastaptamer_count` | Count | `count` |
-| Motif search | `fastaptamer_search` | Motif Search | `motif_search` |
-| Cluster | `fastaptamer_cluster` | Cluster | `cluster` |
-| Enrich | `fastaptamer_compare`, `fastaptamer_enrich` (2-3 rounds) | Enrich | `enrich` (any number of rounds) |
-| Plots | no | yes | yes, matplotlib |
-| Command line | yes | no | yes |
-| Python | no | no | yes |
+- **Every step of a selection analysis**: trim the primers off the reads,
+  count the unique sequences, search them for motifs (with IUPAC codes),
+  cluster them into families, follow them across any number of rounds, and
+  plot the results.
+- **In Python or on the command line.** Each step is one function that
+  returns a pandas DataFrame, and one `fastaptamer` command.
+- **Checked against the original tools.** On two public selections, counts,
+  clusters and enrichment match FASTAptamer and FASTAptameR 2.0 row by row;
+  where they differ, the old tools have a bug or round their numbers
+  ([#11](https://github.com/ecoSPECS/fastaptamer/issues/11)).
+- **Known bugs fixed.** A motif search with several patterns finds them in any
+  order, and clustering compares every sequence with the seed.
+- **Fast.** Counting a round of 100,000 reads takes well under a second.
 
-FASTAptameR 2.0 has more analyses than these (distance, translate, motif
-discovery, mutation network and others). They are planned for after 0.1.0,
-see [#24](https://github.com/ecoSPECS/fastaptamer/issues/24).
+| | **fastaptamer** | FASTAptamer (Perl) | FASTAptameR 2.0 (R, web app) |
+| --- | --- | --- | --- |
+| Trim primers | `trim`, with cutadapt | no | no |
+| Count | `count` | `fastaptamer_count` | Count |
+| Motif search | `motif_search` | `fastaptamer_search` | Motif Search |
+| Cluster | `cluster` | `fastaptamer_cluster` | Cluster |
+| Enrich | `enrich`, any number of rounds | `fastaptamer_enrich`, 2-3 rounds | Enrich, 2 rounds |
+| Plots | yes, matplotlib | no | yes |
+| Command line | yes | yes | no |
+| Python | yes | no | no |
+
+**Coming next:** the rest of FASTAptameR 2.0 (sequence distance, translation,
+motif discovery, mutation networks, cluster and motif tracking across rounds
+and more), so that everything it offers is available in Python and on the
+command line too. See the plan in
+[#24](https://github.com/ecoSPECS/fastaptamer/issues/24).
 
 ## Install
 
-fastaptamer needs Python 3.13 or newer; it is tested on Linux, macOS and
-Windows. Install it from GitHub.
+fastaptamer needs Python 3.13 or newer and runs on Linux, macOS and Windows.
 
-With [uv](https://docs.astral.sh/uv/), which also fetches Python 3.13 if you
-don't have it:
+**With [uv](https://docs.astral.sh/uv/)**, which also fetches Python 3.13 if
+you need it:
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh   # once; see the uv docs for Windows
 uv venv --python 3.13
 source .venv/bin/activate
 uv pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
 ```
 
-Or with pip, in an environment of your own:
+No uv yet? Install it with `curl -LsSf https://astral.sh/uv/install.sh | sh`,
+or see [its install guide](https://docs.astral.sh/uv/getting-started/installation/)
+for Windows.
+
+**With pip**, in a virtual environment:
 
 ```bash
 pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
 ```
 
-The `[trim]` extra adds [cutadapt](https://cutadapt.readthedocs.io), which
-`trim` needs. More options, including the command line on its own with
-`uv tool install`, are in the
-[install guide](https://fastaptamer.readthedocs.io/en/latest/install.html).
+`[trim]` adds cutadapt, for cutting the primers off the reads; leave it out if
+your reads are already trimmed. The
+[install guide](https://fastaptamer.readthedocs.io/en/latest/install.html) has
+more, such as installing just the command with `uv tool install`.
 
 ## Usage
 
