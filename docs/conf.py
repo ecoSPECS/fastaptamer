@@ -1,6 +1,18 @@
 """Sphinx configuration for the fastaptamer documentation."""
 
+import shutil
+from pathlib import Path
+
 import fastaptamer
+
+# The tutorials live in tutorials/ at the top of the repository, where they are
+# easy to find; Sphinx only reads files under docs/, so they are copied here.
+shutil.copytree(
+    Path(__file__).parent.parent / "tutorials",
+    Path(__file__).parent / "tutorials",
+    ignore=shutil.ignore_patterns("data"),
+    dirs_exist_ok=True,
+)
 
 project = "fastaptamer"
 copyright = "2026, ecospecs authors"
@@ -34,6 +46,9 @@ intersphinx_mapping = {
 }
 
 nb_execution_mode = "force"
+# The tutorials download data, so the build shows the output saved in them
+# and does not run them.
+nb_execution_excludepatterns = ["tutorials/*"]
 nb_execution_raise_on_error = True
 
 html_theme = "pydata_sphinx_theme"

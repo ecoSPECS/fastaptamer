@@ -106,6 +106,14 @@ A whole analysis on a small example, one step at a time, with what each
 table means.
 :::
 
+:::{grid-item-card} Tutorials
+:link: tutorials/index
+:link-type: doc
+
+Four full rounds of a real selection, from raw reads to enriched sequences,
+clusters and motifs.
+:::
+
 :::{grid-item-card} Install
 :link: install
 :link-type: doc
@@ -153,6 +161,7 @@ use it, please cite their papers: Alam, Chang & Burke (2015),
 
 install
 getting-started
+tutorials/index
 cli
 api
 contributing
