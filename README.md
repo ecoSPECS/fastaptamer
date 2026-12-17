@@ -46,6 +46,14 @@ fastaptamer takes the reads of each round of a selection and
 | Command line | ✓ | ✓ | ✗ |
 | Python | ✓ | ✗ | ✗ |
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ecoSPECS/fastaptamer/main/assets/benchmark-dark.png">
+  <img src="https://raw.githubusercontent.com/ecoSPECS/fastaptamer/main/assets/benchmark.png" alt="Time for the full analysis of the FASTAptamer paper's data: fastaptamer 1.8 s, FASTAptameR 2.0 6.7 s, FASTAptamer 99 s">
+</picture>
+
+*The analysis from the FASTAptamer paper, run on its sample data. Steps and
+settings are in [#34](https://github.com/ecoSPECS/fastaptamer/issues/34).*
+
 The rest of FASTAptameR 2.0 comes next: sequence distance, translation,
 motif discovery, mutation networks, tracking clusters and motifs across rounds
 and more ([#24](https://github.com/ecoSPECS/fastaptamer/issues/24)).
