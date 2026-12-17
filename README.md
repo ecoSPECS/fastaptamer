@@ -44,15 +44,15 @@ trimmed and drawn with the plot functions of fastaptamer.*
 - **Fast.** Counting a round of 100,000 reads takes well under a second.
 
 | | **fastaptamer** | FASTAptamer (Perl) | FASTAptameR 2.0 (R, web app) |
-| --- | --- | --- | --- |
-| Trim primers | `trim`, with cutadapt | no | no |
-| Count | `count` | `fastaptamer_count` | Count |
-| Motif search | `motif_search` | `fastaptamer_search` | Motif Search |
-| Cluster | `cluster` | `fastaptamer_cluster` | Cluster |
-| Enrich | `enrich`, any number of rounds | `fastaptamer_enrich`, 2-3 rounds | Enrich, 2 rounds |
-| Plots | yes, matplotlib | no | yes |
-| Command line | yes | yes | no |
-| Python | yes | no | no |
+| --- | :---: | :---: | :---: |
+| Trim primers | ✓ | ✗ | ✗ |
+| Count | ✓ | ✓ | ✓ |
+| Motif search | ✓ | ✓ | ✓ |
+| Cluster | ✓ | ✓ | ✓ |
+| Enrich | ✓ any number of rounds | ✓ 2-3 rounds | ✓ 2 rounds |
+| Plots | ✓ | ✗ | ✓ |
+| Command line | ✓ | ✓ | ✗ |
+| Python | ✓ | ✗ | ✗ |
 
 **Coming next:** the rest of FASTAptameR 2.0 (sequence distance, translation,
 motif discovery, mutation networks, cluster and motif tracking across rounds
@@ -70,7 +70,7 @@ you need it:
 ```bash
 uv venv --python 3.13
 source .venv/bin/activate
-uv pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
+uv pip install "fastaptamer @ git+https://github.com/ecoSPECS/fastaptamer"
 ```
 
 No uv yet? Install it with `curl -LsSf https://astral.sh/uv/install.sh | sh`,
@@ -80,13 +80,18 @@ for Windows.
 **With pip**, in a virtual environment:
 
 ```bash
-pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
+pip install "fastaptamer @ git+https://github.com/ecoSPECS/fastaptamer"
 ```
 
-`[trim]` adds cutadapt, for cutting the primers off the reads; leave it out if
-your reads are already trimmed. The
-[install guide](https://fastaptamer.readthedocs.io/en/latest/install.html) has
-more, such as installing just the command with `uv tool install`.
+To cut the primers off the reads with `trim`, also install the optional
+`trim` extra, which adds [cutadapt](https://cutadapt.readthedocs.io):
+
+```bash
+uv pip install "fastaptamer[trim] @ git+https://github.com/ecoSPECS/fastaptamer"
+```
+
+The [install guide](https://fastaptamer.readthedocs.io/en/latest/install.html)
+has more, such as installing just the command with `uv tool install`.
 
 ## Usage
 
