@@ -38,17 +38,6 @@ fastaptamer takes the reads of each round of a selection and
 - follows each sequence from round to round, over any number of rounds,
 - plots the results.
 
-Each step is a Python function that returns a pandas DataFrame, and a
-`fastaptamer` command.
-
-We checked it against FASTAptamer and FASTAptameR 2.0 on two public
-selections, and counts, clusters and enrichment agree row by row. Where they
-don't, the old tools round their numbers or have a bug
-([#11](https://github.com/ecoSPECS/fastaptamer/issues/11)). Two of those bugs
-are fixed here: a search for several patterns finds them in any order, and
-clustering no longer skips the last sequence. Counting a round of 100,000
-reads takes well under a second.
-
 | | **fastaptamer** | FASTAptamer (Perl) | FASTAptameR 2.0 (R, web app) |
 | --- | :---: | :---: | :---: |
 | Trim primers | ✓ | ✗ | ✗ |
@@ -136,6 +125,14 @@ fastaptamer enrich r1.csv r2.csv --names r1,r2 -o enriched.csv
 
 `fastaptamer --help` lists the commands, and `fastaptamer count --help` the
 options of one.
+
+## Contributing
+
+fastaptamer is open to everyone, and we'd like it to be useful to as many labs
+as possible. If you use it, we'd love to hear how it went. Bug reports,
+questions, ideas, fixes to the docs and pull requests are all welcome; see
+[CONTRIBUTING.md](https://github.com/ecoSPECS/fastaptamer/blob/main/CONTRIBUTING.md)
+for how to get started.
 
 ## How to cite
 
